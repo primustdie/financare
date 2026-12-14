@@ -197,3 +197,31 @@ export const accountFlow = async ({
     transfer_out: Number(row.transfer_out),
   }));
 };
+
+export const activity = async ({
+  userId,
+  query,
+}: {
+  userId: string;
+  query: RangeQuery;
+}) => {
+  const timezone = await timezoneOf(userId);
+  const day = sql<string>`to_char(${transactions.date} at time zone ${timezone}, 'YYYY-MM-DD')`;
+  const count = sql<number>`count(*)::int`.mapWith(Number);
+
+  const rows = await db
+    .select({ date: day, count })
+    .from(transactions)
+    .where(
+      and(
+        eq(transactions.userId, userId),
+        isNull(transactions.deletedAt),
+        isNull(transactions.parentTransactionId),
+        ...rangeConditions(query.from, query.to, timezone),
+      ),
+    )
+    .groupBy(sql`1`)
+    .orderBy(sql`1`);
+
+  return rows.map((row) => ({ date: row.date, count: row.count }));
+};

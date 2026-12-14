@@ -440,7 +440,7 @@ Query (all optional; unknown parameters return `400`):
 
 Order: `date` descending, ties broken by `id` descending, so pages are stable. Trashed transactions are never listed here. A transfer's admin fee appears as its own outcome row (`parent_transaction_id` set).
 
-Response `200`: `data` is an array of compact objects `{ id, type, name, amount, date, account_id, to_account_id, category_id, parent_transaction_id, tags, source, images_count, items_count, thumbnail_url }` (no items and no full image URLs), and the envelope carries `pagination: { next_cursor, limit }` with `next_cursor: null` on the last page.
+Response `200`: `data` is an array of compact objects `{ id, type, name, amount, date, account_id, to_account_id, category_id, parent_transaction_id, location, tags, source, images_count, items_count, thumbnail_url }` (no items and no full image URLs), and the envelope carries `pagination: { next_cursor, limit }` with `next_cursor: null` on the last page.
 
 ### GET `/transactions/locations`
 
@@ -834,6 +834,7 @@ Object: `{ "id", "plan_type": "RECURRING" | "ONE_TIME", "plan_id", "due_date", "
 | GET    | `/reports/outcome-by-category` | Query `from`, `to`                        |
 | GET    | `/reports/monthly-trend`       | Query `months` (default 6)                |
 | GET    | `/reports/account-flow`        | Query `from`, `to`, optional `account_id` |
+| GET    | `/reports/activity`            | Query `from`, `to`                        |
 
 ### GET `/dashboard`
 
@@ -873,14 +874,17 @@ All endpoints of this section require authentication and only ever read the call
 - `outcome-by-category` → `[ { "category_id", "name", "total", "percent" } ]`
 - `monthly-trend` → `[ { "month": "2026-11", "income", "outcome" } ]`
 - `account-flow` → `[ { "account_id", "name", "income", "outcome", "transfer_in", "transfer_out" } ]`
+- `activity` → `[ { "date": "2026-11-05", "count": 3 } ]`
 
 Transfers only appear in `account-flow`; admin fees are counted as outcome in the "Admin Fee" category. Trashed transactions are never counted. Response `200` with `data` as the array shown. Unknown query parameters return `400`.
 
-**Range** (`outcome-by-category` and `account-flow`): `from` and `to` follow the rules of `GET /transactions`: an ISO 8601 instant with an offset (exact, inclusive) or a date-only `YYYY-MM-DD` read in the user's timezone (`to` includes the whole day). With neither given, the range is the current month in the user's timezone; with only one, the other end is open. A bad value or `from` after `to` returns `400`.
+**Range** (`outcome-by-category`, `account-flow`, and `activity`): `from` and `to` follow the rules of `GET /transactions`: an ISO 8601 instant with an offset (exact, inclusive) or a date-only `YYYY-MM-DD` read in the user's timezone (`to` includes the whole day). With neither given, the range is the current month in the user's timezone; with only one, the other end is open. A bad value or `from` after `to` returns `400`.
 
 **`outcome-by-category`**: outcome only, grouped by category and sorted by `total`, biggest first (ties by name). `percent` is the share of the range's total outcome, rounded to one decimal. Outcome without a category is one group with `category_id: null` and `name: "Uncategorized"`. No outcome in the range gives `[]`.
 
 **`monthly-trend`**: `months` from 1 to 24 (default 6, otherwise `400`), the current month included, oldest first. Months are calendar months in the user's timezone, and a month without transactions is listed with zeros, so the array always has exactly `months` entries.
+
+**`activity`**: the number of transactions per local day (in the user's timezone) in the range, oldest first. Only days with at least one transaction are listed. A transfer counts once; its admin fee row is not counted, and the trash is left out. Used for the contribution-style activity grid on the web home.
 
 **`account-flow`**: for every account, `income` and `outcome` of its own transactions and `transfer_in` and `transfer_out` of the transfers it received or sent (a transfer shows on both accounts); a transfer's admin fee is part of the source account's `outcome`. Every active account is listed, with zeros if it had no activity; an archived account is listed only if it had activity in the range. `account_id` narrows it to one account (`404` for an unknown or foreign one).
 

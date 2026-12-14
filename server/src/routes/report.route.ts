@@ -27,4 +27,10 @@ reportRoute.get(
   asyncHandler(DashboardController.accountFlow),
 );
 
+reportRoute.get(
+  "/activity",
+  validate({ query: ReportValidation.RANGE }),
+  asyncHandler(DashboardController.activity),
+);
+
 export default reportRoute;

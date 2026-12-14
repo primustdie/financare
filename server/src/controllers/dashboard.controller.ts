@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { getDashboard } from "../services/dashboard/dashboard.service.js";
 import {
   accountFlow,
+  activity,
   monthlyTrend,
   outcomeByCategory,
 } from "../services/report/report.service.js";
@@ -38,6 +39,14 @@ export class DashboardController {
     const data = await accountFlow({
       userId: req.user!.id,
       query: req.query as unknown as FlowQuery,
+    });
+    ApiResponse.ok(res, "Report fetched successfully", data);
+  };
+
+  static activity = async (req: Request, res: Response) => {
+    const data = await activity({
+      userId: req.user!.id,
+      query: req.query as unknown as RangeQuery,
     });
     ApiResponse.ok(res, "Report fetched successfully", data);
   };

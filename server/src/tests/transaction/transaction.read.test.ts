@@ -175,6 +175,7 @@ describe("GET /transactions", () => {
       to_account_id: null,
       category_id: null,
       parent_transaction_id: null,
+      location: null,
       tags: [],
       source: "MANUAL",
       images_count: 0,

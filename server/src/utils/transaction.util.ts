@@ -124,6 +124,7 @@ export const toTransactionSummary = (
   to_account_id: row.toAccountId,
   category_id: row.categoryId,
   parent_transaction_id: row.parentTransactionId,
+  location: row.location,
   tags: row.tags,
   source: row.source,
   images_count: row.imagesCount,

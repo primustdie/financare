@@ -378,3 +378,62 @@ describe("GET /reports/account-flow", () => {
     expect(json.data).toEqual([]);
   });
 });
+
+describe("GET /reports/activity", () => {
+  it("counts the transactions per day in the user's timezone, oldest first, skipping empty days", async () => {
+    const user = await newUser();
+    const account = await createAccount(user);
+    await record(user, account.id, { date: `${month}-02T05:00:00Z` });
+    await record(user, account.id, { type: "INCOME", date: `${month}-02T08:00:00Z` });
+    await record(user, account.id, { date: `${month}-05T05:00:00Z` });
+
+    const { status, json } = await get(user, `/reports/activity?from=${month}-01&to=${month}-28`);
+
+    expect(status).toBe(200);
+    expect(json.data).toEqual([
+      { date: `${month}-02`, count: 2 },
+      { date: `${month}-05`, count: 1 },
+    ]);
+  });
+
+  it("leaves out the trash, a transfer's admin fee row, other days outside the range, and other users", async () => {
+    const user = await newUser();
+    const other = await newUser();
+    const account = await createAccount(user);
+    const second = await createAccount(user);
+    const otherAccount = await createAccount(other);
+    const trashed = await record(user, account.id, { date: `${month}-03T05:00:00Z` });
+    await call("DELETE", `/transactions/${trashed.id}`, user);
+    await call("POST", "/transactions", user, {
+      type: "TRANSFER",
+      name: "Move",
+      amount: 1000,
+      admin_fee: 500,
+      account_id: account.id,
+      to_account_id: second.id,
+      date: `${month}-04T05:00:00Z`,
+    });
+    await record(user, account.id, { date: `${monthsAgo(1)}-10T05:00:00Z` });
+    await record(other, otherAccount.id, { date: `${month}-04T05:00:00Z` });
+
+    const { json } = await get(user, `/reports/activity?from=${month}-01&to=${month}-28`);
+
+    expect(json.data).toEqual([{ date: `${month}-04`, count: 1 }]);
+  });
+
+  it("an empty list for a user without transactions", async () => {
+    const user = await newUser();
+
+    const { json } = await get(user, "/reports/activity");
+
+    expect(json.data).toEqual([]);
+  });
+
+  it("400 for a bad range or unknown parameters, 401 without a token", async () => {
+    const user = await newUser();
+
+    expect((await get(user, "/reports/activity?from=2026-12-10&to=2026-12-01")).status).toBe(400);
+    expect((await get(user, "/reports/activity?foo=1")).status).toBe(400);
+    expect((await call("GET", "/reports/activity", undefined)).status).toBe(401);
+  });
+});
