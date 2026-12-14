@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { stagger } from '#lib/motion.js';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { listCategories, type Category } from '#lib/api/categories.js';
@@ -71,14 +72,17 @@
 	{:else if !categories}
 		<p class="text-muted-foreground">Loading...</p>
 	{:else}
-		<ul class="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card">
+		<ul
+			use:stagger
+			class="divide-y divide-border overflow-hidden rounded-none border border-border bg-card"
+		>
 			{#each items as category (category.id)}
 				<li>
 					<a
 						href={resolve('/(app)/profile/categories/[id]', { id: category.id })}
 						class="flex items-center gap-3 px-4 py-3 hover:bg-muted"
 					>
-						<span class="flex size-10 items-center justify-center rounded-full bg-muted">
+						<span class="flex size-10 items-center justify-center rounded-none bg-muted">
 							<HugeiconsIcon
 								icon={CATEGORY_ICON[category.icon ?? ''] ?? TYPE_FALLBACK_ICON[category.type]}
 								size={18}

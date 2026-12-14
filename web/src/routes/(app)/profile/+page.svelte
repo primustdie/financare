@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { track } from '#lib/toast.js';
 	import { resolve } from '$app/paths';
 	import { ACCOUNT_TYPES } from '#lib/account-types.js';
 	import { listAccounts, type Account } from '#lib/api/accounts.js';
@@ -64,7 +65,10 @@
 		saving = true;
 		error = null;
 		try {
-			await auth.setHideBalance(hide);
+			await track(auth.setHideBalance(hide), {
+				loading: 'Updating...',
+				success: hide ? 'Balance hidden' : 'Balance shown'
+			});
 		} catch {
 			error = 'Could not update balance visibility';
 		} finally {
@@ -76,7 +80,10 @@
 		signingOut = true;
 		error = null;
 		try {
-			await auth.signOutAll();
+			await track(auth.signOutAll(), {
+				loading: 'Signing out everywhere...',
+				success: 'Signed out of all devices'
+			});
 		} catch {
 			error = 'Could not sign out of all devices';
 		} finally {
@@ -92,9 +99,9 @@
 <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
 	<h1 class="text-xl font-bold">Profile</h1>
 
-	<div class="flex items-center gap-4 rounded-3xl border border-border bg-card p-5">
+	<div class="flex items-center gap-4 rounded-none border border-border bg-card p-5">
 		<div
-			class="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground"
+			class="flex size-14 shrink-0 items-center justify-center rounded-none bg-primary text-lg font-bold text-primary-foreground"
 		>
 			{initials}
 		</div>

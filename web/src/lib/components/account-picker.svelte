@@ -32,13 +32,13 @@
 				aria-pressed={selected}
 				onclick={() => (value = selected && allowClear ? '' : account.id)}
 				class={[
-					'flex min-w-0 flex-col gap-3 rounded-3xl border p-4 text-left text-foreground transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/30',
+					'flex min-w-0 flex-col gap-3 rounded-none border p-4 text-left text-foreground transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/30',
 					selected ? 'border-primary bg-primary text-primary-foreground!' : 'hover:bg-muted'
 				]}
 			>
 				<span
 					class={[
-						'flex size-10 items-center justify-center rounded-xl',
+						'flex size-10 items-center justify-center rounded-none',
 						selected ? 'bg-primary-foreground/15' : 'bg-muted'
 					]}
 				>

@@ -26,14 +26,17 @@
 	</div>
 {/snippet}
 
-<Card.Root>
+<Card.Root class="gap-3">
 	<Card.Header>
-		<Card.Title class="text-xl font-bold">{title}</Card.Title>
+		<Card.Title class="text-center text-xl font-bold">{title}</Card.Title>
 	</Card.Header>
-	<Card.Content class="grid gap-4 lg:grid-cols-2 lg:items-end lg:gap-6">
-		<div class="grid grid-cols-2 gap-3">
-			{@render column('Income', summary.income, 'text-emerald-600 dark:text-emerald-400')}
-			{@render column('Outcome', summary.outcome, 'text-rose-600 dark:text-rose-400')}
+	<Card.Content class="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+		<div class="flex flex-col gap-3">
+			<p class="font-semibold">Cash flow</p>
+			<div class="grid grid-cols-2 gap-3">
+				{@render column('Income', summary.income, 'text-foreground')}
+				{@render column('Outcome', summary.outcome, 'text-foreground')}
+			</div>
 		</div>
 		{#if prepare && (prepare.thisMonth.count > 0 || prepare.nextMonth.count > 0)}
 			<div class="flex flex-col gap-3 border-t pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">

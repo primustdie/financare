@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { track } from '#lib/toast.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -25,7 +26,7 @@
 		TRANSFER: 'Transfer'
 	};
 	const TONES: Record<TransactionType, string> = {
-		INCOME: 'text-emerald-600 dark:text-emerald-400',
+		INCOME: 'text-foreground',
 		OUTCOME: 'text-foreground',
 		TRANSFER: 'text-muted-foreground'
 	};
@@ -109,7 +110,10 @@
 		deleting = true;
 		deleteError = null;
 		try {
-			await deleteTransaction(transaction.id);
+			await track(deleteTransaction(transaction.id), {
+				loading: 'Moving to trash...',
+				success: 'Moved to trash'
+			});
 			await goto(resolve('/(app)/transactions'), { replaceState: true });
 		} catch (error) {
 			deleteError = error instanceof ApiError ? error.message : 'Something went wrong';
@@ -142,7 +146,7 @@
 	</div>
 
 	{#if loadError}
-		<div class="flex flex-col items-center gap-3 rounded-3xl border p-6">
+		<div class="flex flex-col items-center gap-3 rounded-none border p-6">
 			<p class="text-muted-foreground">{loadError}</p>
 			<Button variant="outline" size="sm" onclick={load}>Try again</Button>
 		</div>
@@ -150,11 +154,11 @@
 		<p class="text-center text-muted-foreground">Loading...</p>
 	{:else}
 		<div class="flex flex-col items-center gap-3">
-			<div class="flex size-16 items-center justify-center rounded-2xl bg-muted">
+			<div class="flex size-16 items-center justify-center rounded-none bg-muted">
 				<HugeiconsIcon {icon} size={30} />
 			</div>
 			<p class="text-center text-lg font-semibold">{transaction.name}</p>
-			<span class="rounded-full bg-muted px-3 py-0.5 text-xs font-medium">
+			<span class="rounded-none bg-muted px-3 py-0.5 text-xs font-medium">
 				{TYPE_LABEL[transaction.type]}
 			</span>
 			<p class={['text-4xl font-bold', TONES[transaction.type]]}>
@@ -162,7 +166,7 @@
 			</p>
 		</div>
 
-		<dl class="divide-y rounded-3xl border bg-card px-4">
+		<dl class="divide-y rounded-none border bg-card px-4">
 			{#each rows as row (row.label)}
 				<div class="flex items-start justify-between gap-4 py-3">
 					<dt class="text-muted-foreground">{row.label}</dt>
@@ -172,7 +176,7 @@
 		</dl>
 
 		{#if transaction.note}
-			<div class="flex flex-col gap-2 rounded-3xl border bg-card p-4">
+			<div class="flex flex-col gap-2 rounded-none border bg-card p-4">
 				<h2 class="font-semibold">Note</h2>
 				<p class="whitespace-pre-wrap">{transaction.note}</p>
 			</div>
@@ -181,13 +185,13 @@
 		{#if transaction.tags.length}
 			<ul class="flex flex-wrap gap-2">
 				{#each transaction.tags as tag (tag)}
-					<li class="rounded-full bg-muted px-3 py-1 text-sm">{tag}</li>
+					<li class="rounded-none bg-muted px-3 py-1 text-sm">{tag}</li>
 				{/each}
 			</ul>
 		{/if}
 
 		{#if transaction.items.length}
-			<div class="rounded-3xl border bg-card px-4 py-2">
+			<div class="rounded-none border bg-card px-4 py-2">
 				<div class="flex items-center justify-between py-2">
 					<h2 class="font-semibold">Items</h2>
 					<p class="text-sm text-muted-foreground">
@@ -229,7 +233,7 @@
 								<img
 									src={image.url}
 									alt={`Receipt ${index + 1}`}
-									class="aspect-square w-full rounded-2xl border object-cover"
+									class="aspect-square w-full rounded-none border object-cover"
 								/>
 							</a>
 						</li>
@@ -250,10 +254,10 @@
 				</Button>
 				<SaveTemplate
 					onsave={async (name) => {
-						await createTemplateFromTransaction({
-							name,
-							sourceTransactionId: transaction!.id
-						});
+						await track(
+							createTemplateFromTransaction({ name, sourceTransactionId: transaction!.id }),
+							{ loading: 'Saving template...', success: 'Template saved' }
+						);
 					}}
 				/>
 				<Button variant="outline" class="text-destructive" disabled={deleting} onclick={remove}>

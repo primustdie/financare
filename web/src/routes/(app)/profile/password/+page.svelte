@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { invalid, track } from '#lib/toast.js';
 	import { resolve } from '$app/paths';
 	import { ApiError } from '#lib/api/error.js';
 	import { changePassword } from '#lib/api/profile.js';
@@ -39,16 +40,20 @@
 		const parsed = schema.safeParse(values);
 		if (!parsed.success) {
 			errors = fromZod(parsed.error);
+			invalid(errors);
 			return;
 		}
 		errors = {};
 
 		submitting = true;
 		try {
-			await changePassword({
-				current_password: parsed.data.current_password,
-				new_password: parsed.data.new_password
-			});
+			await track(
+				changePassword({
+					current_password: parsed.data.current_password,
+					new_password: parsed.data.new_password
+				}),
+				{ loading: 'Changing password...', success: 'Password changed' }
+			);
 			values = empty();
 			done = true;
 		} catch (error) {

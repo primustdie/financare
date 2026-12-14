@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { stagger } from '#lib/motion.js';
 	import { resolve } from '$app/paths';
 	import type { ActionKind, ActionNeeded } from '#lib/api/dashboard.js';
 	import { dueLabel } from '#lib/plan-projection.js';
@@ -19,7 +20,7 @@
 		<HugeiconsIcon icon={Alert02Icon} size={20} class="text-destructive" />
 		Needs your attention
 	</h2>
-	<ul class="divide-y rounded-3xl border border-destructive/40 bg-card">
+	<ul class="divide-y rounded-none border border-destructive/40 bg-card" use:stagger>
 		{#each items as item (`${item.kind}-${item.plan_id}`)}
 			<li>
 				<a

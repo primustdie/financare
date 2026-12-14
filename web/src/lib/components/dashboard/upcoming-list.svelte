@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { stagger } from '#lib/motion.js';
 	import { resolve } from '$app/paths';
 	import type { UpcomingReminder } from '#lib/api/dashboard.js';
 	import { formatMoney } from '#lib/format.js';
@@ -15,7 +16,7 @@
 		<HugeiconsIcon icon={Calendar03Icon} size={20} />
 		Coming up
 	</h2>
-	<ul class="divide-y rounded-3xl border bg-card">
+	<ul class="divide-y rounded-none border bg-card" use:stagger>
 		{#each items as item (`${item.plan_type}-${item.plan_id}`)}
 			<li>
 				<a
@@ -36,12 +37,7 @@
 							</p>
 						{/if}
 					</div>
-					<p
-						class={[
-							'font-bold whitespace-nowrap',
-							item.type === 'INCOME' && 'text-emerald-600 dark:text-emerald-400'
-						]}
-					>
+					<p class={['font-bold whitespace-nowrap', item.type === 'INCOME' && 'text-foreground']}>
 						{item.type === 'INCOME' ? '+' : '-'}{formatMoney({ amount: item.amount, hidden })}
 					</p>
 				</a>

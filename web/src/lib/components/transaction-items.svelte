@@ -43,13 +43,13 @@
 	{#each items as item, index (item)}
 		<div
 			class={[
-				'flex flex-col gap-2 rounded-3xl border p-3',
+				'flex flex-col gap-2 rounded-none border p-3',
 				item.kind !== 'ITEM' && 'border-dashed'
 			]}
 		>
 			<div class="flex items-center gap-2">
 				{#if item.kind !== 'ITEM'}
-					<span class="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">
+					<span class="rounded-none bg-muted px-2 py-0.5 text-xs font-medium">
 						{item.kind === 'TAX' ? 'Tax' : 'Service'}
 					</span>
 				{/if}

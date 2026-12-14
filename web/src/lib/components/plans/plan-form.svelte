@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { invalid, track } from '#lib/toast.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -180,7 +181,7 @@
 				items,
 				reminder_offsets: values.recurring_offsets
 			});
-			if (!parsed.success) return void (errors = fromZod(parsed.error));
+			if (!parsed.success) return void ((errors = fromZod(parsed.error)), invalid(errors));
 			const input = toRecurringCreate(parsed.data);
 			if (!editRecurring) return createRecurringPlan(input);
 			const { start_date: _, end_date, ...rest } = input;
@@ -192,7 +193,7 @@
 			target_amount: values.amount,
 			reminder_offsets: values.one_time_offsets
 		});
-		if (!parsed.success) return void (errors = fromZod(parsed.error));
+		if (!parsed.success) return void ((errors = fromZod(parsed.error)), invalid(errors));
 		return editOneTime
 			? updateOneTimePlan(editOneTime.id, toOneTimeInput(parsed.data))
 			: createOneTimePlan(toOneTimeInput(parsed.data));
@@ -206,7 +207,10 @@
 		try {
 			const request = send();
 			if (!request) return;
-			await request;
+			await track(request as Promise<unknown>, {
+				loading: existing ? 'Saving changes...' : 'Creating plan...',
+				success: existing ? 'Plan updated' : 'Plan created'
+			});
 			await goto(existing ? backHref : `${resolve('/(app)/plans')}?kind=${kind}`, {
 				replaceState: !!existing
 			});
@@ -235,14 +239,14 @@
 	</div>
 
 	{#if loadFailed}
-		<div class="flex flex-col items-center gap-3 rounded-3xl border p-6">
+		<div class="flex flex-col items-center gap-3 rounded-none border p-6">
 			<p class="text-muted-foreground">Failed to load the form</p>
 			<Button variant="outline" size="sm" onclick={load}>Try again</Button>
 		</div>
 	{:else if !accounts}
 		<p class="text-center text-muted-foreground">Loading...</p>
 	{:else if accounts.length === 0}
-		<p class="rounded-3xl border border-dashed p-6 text-center text-muted-foreground">
+		<p class="rounded-none border border-dashed p-6 text-center text-muted-foreground">
 			Add an account before creating a plan
 		</p>
 	{:else}
@@ -262,7 +266,7 @@
 									formError = null;
 								}}
 								class={[
-									'flex min-w-0 flex-col items-center gap-2 rounded-3xl border p-4 font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/30',
+									'flex min-w-0 flex-col items-center gap-2 rounded-none border p-4 font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/30',
 									selected ? 'border-primary bg-primary text-primary-foreground' : 'hover:bg-muted'
 								]}
 							>

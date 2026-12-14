@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { invalid, track } from '#lib/toast.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { auth } from '#lib/auth.svelte.js';
@@ -32,6 +33,7 @@
 		const parsed = schema.safeParse({ name });
 		if (!parsed.success) {
 			errors = fromZod(parsed.error);
+			invalid(errors);
 			return;
 		}
 		errors = {};
@@ -42,7 +44,12 @@
 
 		submitting = true;
 		try {
-			if (input.name || input.timezone) await auth.saveProfile(input);
+			if (input.name || input.timezone) {
+				await track(auth.saveProfile(input), {
+					loading: 'Saving profile...',
+					success: 'Profile updated'
+				});
+			}
 			await goto(resolve('/(app)/profile'));
 		} catch (error) {
 			const result = fromApi(error, ['name', 'timezone']);
@@ -80,7 +87,7 @@
 				<select
 					id="timezone"
 					bind:value={timezone}
-					class="h-11 w-full rounded-full border border-input bg-background px-4 text-sm"
+					class="h-11 w-full rounded-none border border-input bg-background px-4 text-sm"
 				>
 					{#each zones as zone (zone)}
 						<option value={zone}>{zone}</option>

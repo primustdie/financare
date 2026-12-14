@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { track } from '#lib/toast.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -84,11 +85,15 @@
 		}
 	};
 
-	const run = async (action: () => Promise<unknown>, after: () => Promise<unknown> = load) => {
+	const run = async (
+		action: () => Promise<unknown>,
+		success: string,
+		after: () => Promise<unknown> = load
+	) => {
 		busy = true;
 		actionError = null;
 		try {
-			await action();
+			await track(action(), { loading: 'Working...', success });
 			await after();
 		} catch (error) {
 			actionError = error instanceof ApiError ? error.message : 'Something went wrong';
@@ -101,6 +106,7 @@
 		if (!confirm(`Delete "${plan?.name}"? Recorded transactions are kept.`)) return;
 		run(
 			() => (kind === 'recurring' ? deleteRecurringPlan(id) : deleteOneTimePlan(id)),
+			'Plan deleted',
 			() => goto(`${resolve('/(app)/plans')}?kind=${kind}`, { replaceState: true })
 		);
 	};
@@ -109,17 +115,17 @@
 		const due = recurring?.next_due_date;
 		if (!due) return;
 		if (!confirm(`Skip ${formatDayKey(due)}? No transaction will be recorded.`)) return;
-		run(() => skipOccurrence(id, due));
+		run(() => skipOccurrence(id, due), 'Occurrence skipped');
 	};
 
 	const cancel = () => {
 		if (!confirm(`Cancel "${plan?.name}"? Reminders will stop.`)) return;
-		run(() => cancelOneTimePlan(id));
+		run(() => cancelOneTimePlan(id), 'Plan cancelled');
 	};
 
 	const markDone = () => {
 		if (!confirm('Mark this plan done without recording a transaction?')) return;
-		run(() => completeOneTimePlan(id));
+		run(() => completeOneTimePlan(id), 'Plan marked done');
 	};
 
 	onMount(() => {
@@ -151,14 +157,14 @@
 	</div>
 
 	{#if loadError}
-		<div class="flex flex-col items-center gap-3 rounded-3xl border p-6">
+		<div class="flex flex-col items-center gap-3 rounded-none border p-6">
 			<p class="text-muted-foreground">{loadError}</p>
 			<Button variant="outline" size="sm" onclick={load}>Try again</Button>
 		</div>
 	{:else if !plan}
 		<p class="text-center text-muted-foreground">Loading...</p>
 	{:else}
-		<div class="flex flex-col gap-1 rounded-3xl border bg-card p-5">
+		<div class="flex flex-col gap-1 rounded-none border bg-card p-5">
 			<div class="flex items-center gap-2">
 				{#if recurring}
 					<StatusBadge label={recurring.type === 'INCOME' ? 'Income' : 'Outcome'} />
@@ -197,19 +203,17 @@
 		</div>
 
 		{#if recurring?.needs_account_change}
-			<p class="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
+			<p class="rounded-none border border-foreground/40 bg-muted p-4 text-sm">
 				The account for this plan was archived. Edit the plan to choose a different account.
 			</p>
 		{/if}
 
 		{#if oneTime?.funding}
-			<div class="rounded-3xl border bg-card p-5">
+			<div class="rounded-none border bg-card p-5">
 				<p
 					class={[
 						'font-semibold',
-						oneTime.funding.sufficient
-							? 'text-emerald-600 dark:text-emerald-400'
-							: 'text-destructive'
+						oneTime.funding.sufficient ? 'text-foreground' : 'text-destructive'
 					]}
 				>
 					{oneTime.funding.sufficient ? 'Funds sufficient' : 'Funds insufficient'}
@@ -225,7 +229,7 @@
 			</div>
 		{/if}
 
-		<dl class="divide-y rounded-3xl border bg-card px-4">
+		<dl class="divide-y rounded-none border bg-card px-4">
 			{#each rows as [label, value] (label)}
 				<div class="flex items-start justify-between gap-4 py-3">
 					<dt class="text-muted-foreground">{label}</dt>
@@ -235,7 +239,7 @@
 		</dl>
 
 		{#if plan.items.length}
-			<div class="rounded-3xl border bg-card px-4 py-2">
+			<div class="rounded-none border bg-card px-4 py-2">
 				<h2 class="py-2 font-semibold">Items</h2>
 				<ul class="divide-y">
 					{#each plan.items as item, index (index)}
@@ -272,7 +276,7 @@
 					<Button
 						variant="outline"
 						disabled={busy}
-						onclick={() => run(() => pauseRecurringPlan(id))}
+						onclick={() => run(() => pauseRecurringPlan(id), 'Plan paused')}
 					>
 						Pause
 					</Button>
@@ -281,7 +285,7 @@
 					<Button
 						variant="outline"
 						disabled={busy}
-						onclick={() => run(() => resumeRecurringPlan(id))}
+						onclick={() => run(() => resumeRecurringPlan(id), 'Plan resumed')}
 					>
 						Resume
 					</Button>
@@ -306,7 +310,7 @@
 		{#if recurring?.occurrences.length}
 			<div class="flex flex-col gap-2">
 				<h2 class="text-lg font-bold">History</h2>
-				<ul class="divide-y rounded-3xl border bg-card px-4">
+				<ul class="divide-y rounded-none border bg-card px-4">
 					{#each recurring.occurrences as occurrence (occurrence.due_date)}
 						<li class="flex items-center justify-between gap-3 py-3">
 							<span class="text-muted-foreground">{formatDayKey(occurrence.due_date)}</span>

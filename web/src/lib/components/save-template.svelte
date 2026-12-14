@@ -40,7 +40,7 @@
 </script>
 
 {#if open}
-	<Field.Field class="rounded-3xl border p-4">
+	<Field.Field class="rounded-none border p-4">
 		<Field.Label for="template_name">Template name</Field.Label>
 		<Input
 			id="template_name"

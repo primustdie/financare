@@ -13,8 +13,8 @@
 	}: { data: MonthlyTrend[]; months: number; hidden: boolean } = $props();
 
 	const config = {
-		income: { label: 'Income', color: 'oklch(0.65 0.15 163)' },
-		outcome: { label: 'Outcome', color: 'oklch(0.6 0.22 17)' }
+		income: { label: 'Income', color: 'var(--primary)' },
+		outcome: { label: 'Outcome', color: 'var(--muted-foreground)' }
 	} satisfies Chart.ChartConfig;
 
 	const series = [
@@ -28,12 +28,12 @@
 		);
 </script>
 
-<div class="flex flex-col gap-4 rounded-3xl border bg-card p-5">
+<div class="flex flex-col gap-4 rounded-none border bg-card p-5">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<div class="flex gap-4">
 			{#each series as item (item.key)}
 				<span class="flex items-center gap-2 text-sm text-muted-foreground">
-					<span class="size-3 rounded-full" style:background-color={item.color}></span>
+					<span class="size-3 rounded-none" style:background-color={item.color}></span>
 					{item.label}
 				</span>
 			{/each}
@@ -59,7 +59,7 @@
 			seriesLayout="group"
 			bandPadding={0.3}
 			props={{
-				bars: { strokeWidth: 0, radius: 4 },
+				bars: { strokeWidth: 0, radius: 0 },
 				xAxis: { format: monthLabel },
 				yAxis: { format: (value: number) => (hidden ? '' : formatCompact({ amount: value })) }
 			}}

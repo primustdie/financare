@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { invalid, toast, track } from '#lib/toast.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -121,6 +122,7 @@
 		});
 		if (!parsed.success) {
 			errors = fromZod(parsed.error);
+			invalid(errors);
 			return;
 		}
 		errors = {};
@@ -134,12 +136,14 @@
 
 		submitting = true;
 		try {
-			const result =
+			const result = await track(
 				kind === 'recurring'
-					? await confirmOccurrence({ id, dueDate: dueDate!, idempotencyKey, input })
-					: await completeOneTimePlan(id, input);
+					? confirmOccurrence({ id, dueDate: dueDate!, idempotencyKey, input })
+					: completeOneTimePlan(id, input),
+				{ loading: 'Recording transaction...', success: 'Transaction recorded' }
+			);
 			if (result.warnings?.some((warning) => warning.code === 'NEGATIVE_BALANCE')) {
-				alert('Saved. This transaction left the account balance below zero.');
+				toast.warning('This transaction left the account balance below zero');
 			}
 			await goto(backHref, { replaceState: true });
 		} catch (error) {
@@ -167,7 +171,7 @@
 	</div>
 
 	{#if unavailable}
-		<p class="rounded-3xl border border-dashed p-6 text-center text-muted-foreground">
+		<p class="rounded-none border border-dashed p-6 text-center text-muted-foreground">
 			{unavailable}
 		</p>
 	{:else if !ready}

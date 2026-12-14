@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { invalid, toast, track } from '#lib/toast.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -225,7 +226,7 @@
 
 	const finish = async (result: { warnings: { code: string }[] }) => {
 		if (result.warnings.some((warning) => warning.code === 'NEGATIVE_BALANCE')) {
-			alert('Saved. This transaction left the account balance below zero.');
+			toast.warning('This transaction left the account balance below zero');
 		}
 		await goto(backHref, { replaceState: !!existing });
 	};
@@ -235,7 +236,12 @@
 		formError = null;
 		submitting = true;
 		try {
-			await finish(await recordTemplate({ id: selected.id, idempotencyKey: recordKey }));
+			await finish(
+				await track(recordTemplate({ id: selected.id, idempotencyKey: recordKey }), {
+					loading: 'Recording transaction...',
+					success: 'Transaction recorded'
+				})
+			);
 		} catch (error) {
 			formError = error instanceof ApiError ? error.message : 'Something went wrong';
 		} finally {
@@ -253,19 +259,22 @@
 			.safeParse(transfer ? [] : items);
 		if (!checked.success) throw new Error('Fix the item lines first');
 
-		await createTemplate({
-			name,
-			type: values.type,
-			transaction_name: values.name.trim(),
-			amount: Number(values.amount) || null,
-			account_id: values.account_id || null,
-			to_account_id: transfer ? values.to_account_id || null : null,
-			category_id: transfer ? null : values.category_id || null,
-			location: values.location.trim() || null,
-			note: values.note.trim() || null,
-			tags: values.tags,
-			items: toItemInputs({ items: checked.data })
-		});
+		await track(
+			createTemplate({
+				name,
+				type: values.type,
+				transaction_name: values.name.trim(),
+				amount: Number(values.amount) || null,
+				account_id: values.account_id || null,
+				to_account_id: transfer ? values.to_account_id || null : null,
+				category_id: transfer ? null : values.category_id || null,
+				location: values.location.trim() || null,
+				note: values.note.trim() || null,
+				tags: values.tags,
+				items: toItemInputs({ items: checked.data })
+			}),
+			{ loading: 'Saving template...', success: 'Template saved' }
+		);
 		await loadTemplates();
 	};
 
@@ -299,6 +308,7 @@
 		});
 		if (!parsed.success) {
 			errors = fromZod(parsed.error);
+			invalid(errors);
 			return;
 		}
 		errors = {};
@@ -307,14 +317,21 @@
 		const total = Number(parsed.data.amount) + Number(parsed.data.admin_fee || 0);
 		if (!existing && parsed.data.type === 'TRANSFER' && source && total > source.current_balance) {
 			errors = { amount: `Insufficient balance in ${source.name}` };
+			invalid(errors);
 			return;
 		}
 
 		submitting = true;
 		try {
 			const result = existing
-				? await updateTransaction({ id: existing.id, input: toTransactionUpdate(parsed.data) })
-				: await createTransaction({ input: toTransactionInput(parsed.data), idempotencyKey });
+				? await track(
+						updateTransaction({ id: existing.id, input: toTransactionUpdate(parsed.data) }),
+						{ loading: 'Saving changes...', success: 'Transaction updated' }
+					)
+				: await track(
+						createTransaction({ input: toTransactionInput(parsed.data), idempotencyKey }),
+						{ loading: 'Recording transaction...', success: 'Transaction recorded' }
+					);
 			await finish(result);
 		} catch (error) {
 			const failure = fromApi(error, FIELDS);
@@ -344,14 +361,14 @@
 	</div>
 
 	{#if loadFailed}
-		<div class="flex flex-col items-center gap-3 rounded-3xl border p-6">
+		<div class="flex flex-col items-center gap-3 rounded-none border p-6">
 			<p class="text-muted-foreground">Failed to load the form</p>
 			<Button variant="outline" size="sm" onclick={load}>Try again</Button>
 		</div>
 	{:else if !accounts}
 		<p class="text-center text-muted-foreground">Loading...</p>
 	{:else if accounts.length === 0}
-		<p class="rounded-3xl border border-dashed p-6 text-center text-muted-foreground">
+		<p class="rounded-none border border-dashed p-6 text-center text-muted-foreground">
 			Add an account before recording a transaction
 		</p>
 	{:else}
@@ -375,7 +392,7 @@
 							{/each}
 						</div>
 						{#if canRecord && selected}
-							<div class="flex items-center justify-between gap-3 rounded-3xl border p-4">
+							<div class="flex items-center justify-between gap-3 rounded-none border p-4">
 								<p class="text-sm text-muted-foreground">
 									Record {formatMoney({ amount: selected.amount ?? 0 })} now, or edit it below
 								</p>
@@ -396,13 +413,13 @@
 							aria-pressed={selected}
 							onclick={() => selectType(item.value)}
 							class={[
-								'flex min-w-0 flex-col items-center gap-2 rounded-3xl border p-4 font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/30',
+								'flex min-w-0 flex-col items-center gap-2 rounded-none border p-4 font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/30',
 								selected ? 'border-primary bg-primary text-primary-foreground' : 'hover:bg-muted'
 							]}
 						>
 							<span
 								class={[
-									'flex size-12 items-center justify-center rounded-xl',
+									'flex size-12 items-center justify-center rounded-none',
 									selected ? 'bg-primary-foreground/15' : 'bg-muted'
 								]}
 							>

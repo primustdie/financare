@@ -42,8 +42,10 @@ export type TransactionSummary = {
 	account_id: string;
 	to_account_id: string | null;
 	category_id: string | null;
+	location: string | null;
 	source: 'MANUAL' | 'AUTO';
 	images_count: number;
+	items_count: number;
 };
 
 export type Dashboard = {

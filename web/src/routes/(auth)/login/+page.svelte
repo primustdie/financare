@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { invalid, track } from '#lib/toast.js';
 	import { resolve } from '$app/paths';
 	import PasswordInput from '#lib/components/password-input.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -26,13 +27,14 @@
 		const parsed = schema.safeParse({ email: values.email.trim(), password: values.password });
 		if (!parsed.success) {
 			errors = fromZod(parsed.error);
+			invalid(errors);
 			return;
 		}
 		errors = {};
 
 		submitting = true;
 		try {
-			await auth.signIn(parsed.data);
+			await track(auth.signIn(parsed.data), { loading: 'Signing in...', success: 'Signed in' });
 		} catch (error) {
 			const result = fromApi(error, ['email', 'password']);
 			errors = result.fields;

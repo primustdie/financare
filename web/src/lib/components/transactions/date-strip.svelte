@@ -53,7 +53,7 @@
 				aria-label={`${day.weekday} ${day.date}`}
 				onclick={() => (selected = day.key)}
 				class={[
-					'flex w-14 shrink-0 flex-col items-center gap-1 rounded-2xl border py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/30',
+					'flex w-14 shrink-0 flex-col items-center gap-1 rounded-none border py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/30',
 					active
 						? 'border-primary bg-primary text-primary-foreground'
 						: day.key === today
@@ -65,7 +65,7 @@
 				<span class="text-lg font-bold">{day.date}</span>
 				<span
 					class={[
-						'size-1.5 rounded-full',
+						'size-1.5 rounded-none',
 						marked.has(day.key) && (active ? 'bg-primary-foreground' : 'bg-primary')
 					]}
 				></span>

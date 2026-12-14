@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { stagger } from '#lib/motion.js';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -70,14 +71,14 @@
 	</div>
 
 	{#if failed}
-		<div class="flex flex-col items-center gap-3 rounded-3xl border p-6">
+		<div class="flex flex-col items-center gap-3 rounded-none border p-6">
 			<p class="text-muted-foreground">Failed to load plans</p>
 			<Button variant="outline" size="sm" onclick={load}>Try again</Button>
 		</div>
 	{:else if !items}
 		<p class="text-center text-muted-foreground">Loading...</p>
 	{:else if items.length === 0}
-		<div class="rounded-3xl border border-dashed p-6 text-center">
+		<div class="rounded-none border border-dashed p-6 text-center">
 			<p class="font-semibold">
 				{tab === 'recurring' ? 'No recurring plans yet' : 'No one-time plans yet'}
 			</p>
@@ -88,7 +89,7 @@
 			</p>
 		</div>
 	{:else}
-		<ul class="grid items-start gap-3 md:grid-cols-2">
+		<ul class="grid items-start gap-3 md:grid-cols-2" use:stagger>
 			{#if tab === 'recurring'}
 				{#each recurring ?? [] as plan (plan.id)}
 					<RecurringCard {plan} {today} {hidden} />

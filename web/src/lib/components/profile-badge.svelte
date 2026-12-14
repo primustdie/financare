@@ -16,7 +16,7 @@
 <DropdownMenu.Root>
 	<DropdownMenu.Trigger>
 		{#snippet child({ props })}
-			<Button {...props} size="icon" class="rounded-full font-semibold" aria-label="Profile">
+			<Button {...props} size="icon" class="rounded-none font-semibold" aria-label="Profile">
 				{initials}
 			</Button>
 		{/snippet}

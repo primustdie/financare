@@ -23,7 +23,7 @@
 {#if transaction}
 	<TransactionForm {transaction} />
 {:else if failed}
-	<div class="flex flex-col items-center gap-3 rounded-3xl border p-6">
+	<div class="flex flex-col items-center gap-3 rounded-none border p-6">
 		<p class="text-muted-foreground">Failed to load the transaction</p>
 		<Button variant="outline" size="sm" onclick={load}>Try again</Button>
 	</div>

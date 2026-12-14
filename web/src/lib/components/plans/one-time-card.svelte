@@ -20,7 +20,7 @@
 <li>
 	<a
 		href={resolve('/(app)/plans/[kind]/[id]', { kind: 'one-time', id: plan.id })}
-		class="flex flex-col gap-2 rounded-3xl border bg-card p-4 hover:bg-muted"
+		class="flex flex-col gap-2 rounded-none border bg-card p-4 hover:bg-muted"
 	>
 		<div class="flex items-center justify-between gap-3">
 			<div class="flex min-w-0 items-center gap-2">
@@ -39,11 +39,7 @@
 			<div class="flex items-center justify-between gap-3 text-sm font-medium">
 				<p class="text-muted-foreground">{dueLabel({ key: plan.date, today })}</p>
 				{#if plan.funding}
-					<p
-						class={plan.funding.sufficient
-							? 'text-emerald-600 dark:text-emerald-400'
-							: 'text-destructive'}
-					>
+					<p class={plan.funding.sufficient ? 'text-foreground' : 'text-destructive'}>
 						{plan.funding.sufficient ? 'Funds sufficient' : 'Funds insufficient'}
 					</p>
 				{/if}

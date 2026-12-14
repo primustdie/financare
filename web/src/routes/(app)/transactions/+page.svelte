@@ -183,7 +183,7 @@
 	{#if !isSearch && plans.length}
 		<section class="flex flex-col gap-3">
 			<h3 class="font-semibold text-muted-foreground">Plans</h3>
-			<ul class="divide-y rounded-3xl border bg-card">
+			<ul class="divide-y rounded-none border bg-card">
 				{#each plans as plan (plan.id)}
 					<li>
 						<a
@@ -209,20 +209,20 @@
 
 	{#if isFuture}
 		{#if !plans.length}
-			<div class="rounded-3xl border border-dashed p-6 text-center">
+			<div class="rounded-none border border-dashed p-6 text-center">
 				<p class="font-semibold">Nothing planned</p>
 				<p class="text-sm text-muted-foreground">There is no plan for this day</p>
 			</div>
 		{/if}
 	{:else if failed}
-		<div class="flex flex-col items-center gap-3 rounded-3xl border p-6">
+		<div class="flex flex-col items-center gap-3 rounded-none border p-6">
 			<p class="text-muted-foreground">Failed to load transactions</p>
 			<Button variant="outline" size="sm" onclick={load}>Try again</Button>
 		</div>
 	{:else if !transactions}
 		<p class="text-center text-muted-foreground">Loading...</p>
 	{:else if transactions.length === 0}
-		<div class="rounded-3xl border border-dashed p-6 text-center">
+		<div class="rounded-none border border-dashed p-6 text-center">
 			<p class="font-semibold">
 				{isSearch ? 'No matching transactions' : 'No transactions on this day'}
 			</p>

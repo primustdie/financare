@@ -13,7 +13,7 @@
 <li>
 	<a
 		href={resolve('/(app)/plans/[kind]/[id]', { kind: 'recurring', id: plan.id })}
-		class="flex flex-col gap-2 rounded-3xl border bg-card p-4 hover:bg-muted"
+		class="flex flex-col gap-2 rounded-none border bg-card p-4 hover:bg-muted"
 	>
 		<div class="flex items-center justify-between gap-3">
 			<div class="flex min-w-0 items-center gap-2">
@@ -25,12 +25,7 @@
 					<StatusBadge label="Change account" tone="warn" />
 				{/if}
 			</div>
-			<p
-				class={[
-					'font-bold whitespace-nowrap',
-					plan.type === 'INCOME' && 'text-emerald-600 dark:text-emerald-400'
-				]}
-			>
+			<p class={['font-bold whitespace-nowrap', plan.type === 'INCOME' && 'text-foreground']}>
 				{plan.type === 'INCOME' ? '+' : '-'}{formatMoney({ amount: plan.amount, hidden })}
 			</p>
 		</div>

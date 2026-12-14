@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { track } from '#lib/toast.js';
+	import { stagger } from '#lib/motion.js';
 	import { resolve } from '$app/paths';
 	import { accountSubtitle, ACCOUNT_TYPES } from '#lib/account-types.js';
 	import { archiveAccount, listAccounts, type AccountList } from '#lib/api/accounts.js';
@@ -32,7 +34,7 @@
 		archiving = true;
 		error = null;
 		try {
-			await archiveAccount(id);
+			await track(archiveAccount(id), { loading: 'Archiving...', success: 'Account archived' });
 			confirming = null;
 			await load();
 		} catch (cause) {
@@ -74,20 +76,20 @@
 	{:else if !data}
 		<p class="text-muted-foreground">Loading...</p>
 	{:else}
-		<div class="flex flex-col gap-1 rounded-3xl border border-border bg-card p-5">
+		<div class="flex flex-col gap-1 rounded-none border border-border bg-card p-5">
 			<p class="text-sm text-muted-foreground">Total balance</p>
 			<p class="text-3xl font-bold">{formatMoney({ amount: data.total_balance, hidden })}</p>
 		</div>
 
 		{#if data.accounts.length === 0}
-			<p class="rounded-3xl border border-dashed p-6 text-center text-muted-foreground">
+			<p class="rounded-none border border-dashed p-6 text-center text-muted-foreground">
 				No account yet
 			</p>
 		{:else}
-			<ul class="flex flex-col gap-3">
+			<ul class="flex flex-col gap-3" use:stagger>
 				{#each data.accounts as account (account.id)}
 					{@const Icon = ACCOUNT_TYPES[account.type].icon}
-					<li class="flex flex-col gap-4 rounded-3xl border border-border bg-card p-4">
+					<li class="flex flex-col gap-4 rounded-none border border-border bg-card p-4">
 						<div class="flex items-center gap-3">
 							<Icon class="size-5 shrink-0 text-muted-foreground" />
 							<div class="min-w-0 flex-1">

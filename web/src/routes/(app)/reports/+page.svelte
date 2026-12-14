@@ -115,7 +115,7 @@
 	</div>
 
 	{#if periodFailed}
-		<div class="flex flex-col items-center gap-3 rounded-3xl border p-6">
+		<div class="flex flex-col items-center gap-3 rounded-none border p-6">
 			<p class="text-muted-foreground">Failed to load the statistics</p>
 			<Button variant="outline" size="sm" onclick={() => attempt++}>Try again</Button>
 		</div>
@@ -141,7 +141,7 @@
 	<section class="flex flex-col gap-3">
 		<h2 class="text-lg font-semibold">Monthly trend</h2>
 		{#if trendFailed}
-			<div class="flex flex-col items-center gap-3 rounded-3xl border p-6">
+			<div class="flex flex-col items-center gap-3 rounded-none border p-6">
 				<p class="text-muted-foreground">Failed to load the trend</p>
 				<Button variant="outline" size="sm" onclick={() => attempt++}>Try again</Button>
 			</div>

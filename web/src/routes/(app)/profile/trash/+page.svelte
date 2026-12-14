@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { track } from '#lib/toast.js';
+	import { stagger } from '#lib/motion.js';
 	import { resolve } from '$app/paths';
 	import { ApiError } from '#lib/api/error.js';
 	import {
@@ -33,11 +35,11 @@
 		}
 	};
 
-	const run = async (id: string, action: (id: string) => Promise<unknown>) => {
+	const run = async (id: string, action: (id: string) => Promise<unknown>, success: string) => {
 		busy = id;
 		error = null;
 		try {
-			await action(id);
+			await track(action(id), { loading: 'Working...', success });
 			confirming = null;
 			await load();
 		} catch (cause) {
@@ -91,15 +93,15 @@
 	{:else if !items}
 		<p class="text-muted-foreground">Loading...</p>
 	{:else if items.length === 0}
-		<div class="rounded-3xl border border-dashed p-6 text-center">
+		<div class="rounded-none border border-dashed p-6 text-center">
 			<p class="font-semibold">Trash is empty</p>
 			<p class="text-sm text-muted-foreground">Transactions you delete will show up here</p>
 		</div>
 	{:else}
-		<ul class="flex flex-col gap-3">
+		<ul class="flex flex-col gap-3" use:stagger>
 			{#each items as transaction (transaction.id)}
 				{@const days = daysLeft(transaction.permanent_delete_at)}
-				<li class="flex flex-col gap-3 rounded-3xl border border-border bg-card p-4">
+				<li class="flex flex-col gap-3 rounded-none border border-border bg-card p-4">
 					<div class="flex items-center justify-between gap-3">
 						<div class="min-w-0">
 							<p class="truncate font-semibold">{transaction.name}</p>
@@ -123,14 +125,17 @@
 							<Button
 								variant="destructive"
 								disabled={!!busy}
-								onclick={() => run(transaction.id, purgeTransaction)}
+								onclick={() => run(transaction.id, purgeTransaction, 'Deleted permanently')}
 							>
 								Delete forever
 							</Button>
 						</div>
 					{:else}
 						<div class="flex gap-2">
-							<Button disabled={!!busy} onclick={() => run(transaction.id, restoreTransaction)}>
+							<Button
+								disabled={!!busy}
+								onclick={() => run(transaction.id, restoreTransaction, 'Transaction restored')}
+							>
 								{busy === transaction.id ? 'Working...' : 'Restore'}
 							</Button>
 							<Button

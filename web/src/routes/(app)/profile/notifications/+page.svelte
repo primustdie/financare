@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { track } from '#lib/toast.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { ApiError } from '#lib/api/error.js';
@@ -32,12 +33,15 @@
 		saving = true;
 		error = null;
 		try {
-			await auth.saveNotifications({
-				send_time: sendTime,
-				quiet_hours: quietOn ? { start, end } : null,
-				push,
-				email_fallback: emailFallback
-			});
+			await track(
+				auth.saveNotifications({
+					send_time: sendTime,
+					quiet_hours: quietOn ? { start, end } : null,
+					push,
+					email_fallback: emailFallback
+				}),
+				{ loading: 'Saving reminders...', success: 'Reminders saved' }
+			);
 			await goto(resolve('/(app)/profile'));
 		} catch (cause) {
 			error = cause instanceof ApiError ? cause.message : 'Something went wrong';

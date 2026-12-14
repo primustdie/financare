@@ -21,3 +21,8 @@ export const getAccountFlow = ({ from, to }: Range) =>
 
 export const getMonthlyTrend = (months: number) =>
 	request<MonthlyTrend[]>(`/reports/monthly-trend?months=${months}`);
+
+export type ActivityDay = { date: string; count: number };
+
+export const getActivity = ({ from, to }: Range) =>
+	request<ActivityDay[]>(`/reports/activity?from=${from}&to=${to}`);

@@ -1,10 +1,12 @@
 <script lang="ts">
+	import { track } from '#lib/toast.js';
 	import { listAccounts, type AccountList } from '#lib/api/accounts.js';
 	import { listCategories, type Category } from '#lib/api/categories.js';
 	import { getDashboard, type Dashboard } from '#lib/api/dashboard.js';
 	import { listOneTimePlans, listRecurringPlans } from '#lib/api/plans.js';
 	import { auth } from '#lib/auth.svelte.js';
 	import AccountGrid from '#lib/components/dashboard/account-grid.svelte';
+	import ActivityGrid from '#lib/components/dashboard/activity-grid.svelte';
 	import BalanceCard from '#lib/components/dashboard/balance-card.svelte';
 	import ActionNeededList from '#lib/components/dashboard/action-needed-list.svelte';
 	import UpcomingList from '#lib/components/dashboard/upcoming-list.svelte';
@@ -69,7 +71,10 @@
 	const toggleHidden = async () => {
 		toggleError = false;
 		try {
-			await auth.setHideBalance(!hidden);
+			await track(auth.setHideBalance(!hidden), {
+				loading: 'Updating...',
+				success: hidden ? 'Balance shown' : 'Balance hidden'
+			});
 		} catch {
 			toggleError = true;
 		}
@@ -103,7 +108,9 @@
 				{/if}
 			</Button>
 			<ThemeMenu />
-			<ProfileBadge />
+			<div class="lg:hidden">
+				<ProfileBadge />
+			</div>
 		</div>
 	</div>
 
@@ -117,13 +124,15 @@
 			<AccountGrid accounts={data.accounts} {hidden} />
 		</div>
 	{:else if failed}
-		<div class="flex flex-col items-center gap-3 rounded-3xl border p-6">
+		<div class="flex flex-col items-center gap-3 rounded-none border p-6">
 			<p class="text-muted-foreground">Failed to load your accounts</p>
 			<Button variant="outline" size="sm" onclick={load}>Try again</Button>
 		</div>
 	{:else}
 		<p class="text-center text-muted-foreground">Loading...</p>
 	{/if}
+
+	<ActivityGrid />
 
 	{#if dashboard}
 		<MonthSummary summary={dashboard.month_summary} {hidden} {prepare} />
@@ -145,7 +154,7 @@
 			timeZone={auth.user?.timezone}
 		/>
 	{:else if dashboardFailed}
-		<div class="flex flex-col items-center gap-3 rounded-3xl border p-6">
+		<div class="flex flex-col items-center gap-3 rounded-none border p-6">
 			<p class="text-muted-foreground">Failed to load monthly summary</p>
 			<Button variant="outline" size="sm" onclick={loadDashboard}>Try again</Button>
 		</div>

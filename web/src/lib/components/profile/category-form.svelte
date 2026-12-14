@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { invalid, track } from '#lib/toast.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import {
@@ -52,6 +53,7 @@
 		const parsed = schema.safeParse({ name });
 		if (!parsed.success) {
 			errors = fromZod(parsed.error);
+			invalid(errors);
 			return;
 		}
 		errors = {};
@@ -62,9 +64,17 @@
 				const input: { name?: string; icon?: string | null } = {};
 				if (!fallback && parsed.data.name !== existing.name) input.name = parsed.data.name;
 				if (icon !== existing.icon) input.icon = icon;
-				if (Object.keys(input).length) await updateCategory(existing.id, input);
+				if (Object.keys(input).length) {
+					await track(updateCategory(existing.id, input), {
+						loading: 'Saving category...',
+						success: 'Category updated'
+					});
+				}
 			} else {
-				await createCategory({ name: parsed.data.name, type, ...(icon ? { icon } : {}) });
+				await track(createCategory({ name: parsed.data.name, type, ...(icon ? { icon } : {}) }), {
+					loading: 'Adding category...',
+					success: 'Category added'
+				});
 			}
 			await goto(back);
 		} catch (error) {
@@ -81,7 +91,10 @@
 		removing = true;
 		formError = null;
 		try {
-			await deleteCategory(existing.id, affected !== null);
+			await track(deleteCategory(existing.id, affected !== null), {
+				loading: 'Deleting category...',
+				success: 'Category deleted'
+			});
 			await goto(back);
 		} catch (error) {
 			if (error instanceof ApiError && error.code === 'CONFIRMATION_REQUIRED') {
@@ -150,7 +163,7 @@
 							aria-pressed={icon === key}
 							onclick={() => (icon = icon === key ? null : key)}
 							class={[
-								'flex size-12 items-center justify-center rounded-full border',
+								'flex size-12 items-center justify-center rounded-none border',
 								icon === key
 									? 'border-primary bg-primary text-primary-foreground'
 									: 'border-border hover:bg-muted'
@@ -172,7 +185,7 @@
 
 	{#if existing && !fallback}
 		{#if confirming}
-			<div class="flex flex-col gap-3 rounded-3xl border border-border p-4">
+			<div class="flex flex-col gap-3 rounded-none border border-border p-4">
 				<p class="text-sm">
 					{#if affected === null}
 						Delete "{existing.name}"?

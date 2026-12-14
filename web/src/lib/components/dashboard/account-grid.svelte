@@ -29,7 +29,7 @@
 	<h2 class="text-lg font-semibold lg:sr-only">Accounts</h2>
 	{#if accounts.length === 0}
 		<p
-			class="rounded-3xl border border-dashed p-6 text-center text-muted-foreground lg:flex-1 lg:content-center"
+			class="rounded-none border border-dashed p-6 text-center text-muted-foreground lg:flex-1 lg:content-center"
 		>
 			No account yet
 		</p>
@@ -44,12 +44,12 @@
 					{@const Icon = ACCOUNT_TYPES[account.type].icon}
 					<li
 						class={[
-							'flex min-w-0 flex-col lg:shrink-0 lg:odd:snap-start gap-4 rounded-3xl bg-primary p-5 text-primary-foreground',
+							'flex min-w-0 flex-col lg:shrink-0 lg:odd:snap-start gap-4 rounded-none bg-primary p-5 text-primary-foreground',
 							accounts.length > 1 ? 'lg:w-[calc(50%-0.375rem)]' : 'lg:w-full'
 						]}
 					>
 						<div
-							class="flex size-11 items-center justify-center rounded-xl bg-primary-foreground/15"
+							class="flex size-11 items-center justify-center rounded-none bg-primary-foreground/15"
 						>
 							<Icon class="size-5" />
 						</div>
@@ -70,7 +70,7 @@
 					<span class="text-sm text-primary-foreground/60">{current + 1} / {pages}</span>
 					<button
 						type="button"
-						class="flex size-8 items-center justify-center rounded-full bg-primary-foreground/15 hover:bg-primary-foreground/25 disabled:opacity-40"
+						class="flex size-8 items-center justify-center rounded-none bg-primary-foreground/15 hover:bg-primary-foreground/25 disabled:opacity-40"
 						disabled={current === 0}
 						onclick={() => slideTo(current - 1)}
 						aria-label="Previous accounts"
@@ -79,7 +79,7 @@
 					</button>
 					<button
 						type="button"
-						class="flex size-8 items-center justify-center rounded-full bg-primary-foreground/15 hover:bg-primary-foreground/25 disabled:opacity-40"
+						class="flex size-8 items-center justify-center rounded-none bg-primary-foreground/15 hover:bg-primary-foreground/25 disabled:opacity-40"
 						disabled={current >= pages - 1}
 						onclick={() => slideTo(current + 1)}
 						aria-label="Next accounts"

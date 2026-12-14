@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { invalid, track } from '#lib/toast.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { ACCOUNT_TYPES } from '#lib/account-types.js';
@@ -38,6 +39,7 @@
 		const parsed = schema.safeParse(values);
 		if (!parsed.success) {
 			errors = fromZod(parsed.error);
+			invalid(errors);
 			return;
 		}
 		errors = {};
@@ -46,14 +48,17 @@
 
 		submitting = true;
 		try {
-			await createAccount({
-				name,
-				type,
-				initial_balance: Number(balance || 0),
-				include_in_total: includeInTotal,
-				...(type !== 'CASH' && institution ? { institution } : {}),
-				...(last4 ? { last4 } : {})
-			});
+			await track(
+				createAccount({
+					name,
+					type,
+					initial_balance: Number(balance || 0),
+					include_in_total: includeInTotal,
+					...(type !== 'CASH' && institution ? { institution } : {}),
+					...(last4 ? { last4 } : {})
+				}),
+				{ loading: 'Adding account...', success: 'Account added' }
+			);
 			await goto(resolve('/(app)/profile/accounts'));
 		} catch (error) {
 			const result = fromApi(error, ['name', 'institution', 'initial_balance', 'last4']);
@@ -94,7 +99,7 @@
 							aria-pressed={type === value}
 							onclick={() => (type = value)}
 							class={[
-								'flex flex-col items-center gap-2 rounded-3xl border p-4 font-medium',
+								'flex flex-col items-center gap-2 rounded-none border p-4 font-medium',
 								type === value
 									? 'border-primary bg-primary text-primary-foreground'
 									: 'border-border hover:bg-muted'

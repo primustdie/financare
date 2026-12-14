@@ -16,18 +16,13 @@
 		hidden: boolean;
 	} = $props();
 
-	const GOOD = 'text-emerald-600 dark:text-emerald-400';
-	const BAD = 'text-rose-600 dark:text-rose-400';
-
 	let cards = $derived([
-		{ label: 'Income', amount: income, previous: previousIncome, good: 'up', tone: GOOD },
-		{ label: 'Outcome', amount: outcome, previous: previousOutcome, good: 'down', tone: BAD },
+		{ label: 'Income', amount: income, previous: previousIncome },
+		{ label: 'Outcome', amount: outcome, previous: previousOutcome },
 		{
 			label: 'Net',
 			amount: income - outcome,
-			previous: previousIncome - previousOutcome,
-			good: 'up',
-			tone: ''
+			previous: previousIncome - previousOutcome
 		}
 	]);
 </script>
@@ -35,9 +30,9 @@
 <div class="grid grid-cols-2 gap-3 md:grid-cols-3">
 	{#each cards as card (card.label)}
 		{@const change = percentChange({ current: card.amount, previous: card.previous })}
-		<div class="min-w-0 rounded-2xl border bg-card p-4 last:col-span-2 md:last:col-span-1">
+		<div class="min-w-0 rounded-none border bg-card p-4 last:col-span-2 md:last:col-span-1">
 			<p class="text-sm text-muted-foreground">{card.label}</p>
-			<p class={['truncate text-lg font-bold', card.tone]}>
+			<p class="truncate text-lg font-bold">
 				{formatMoney({ amount: card.amount, hidden })}
 			</p>
 			{#if change === null}
@@ -45,7 +40,7 @@
 			{:else if change === 0}
 				<p class="text-xs text-muted-foreground">Same as before</p>
 			{:else}
-				<p class={['text-xs', change > 0 === (card.good === 'up') ? GOOD : BAD]}>
+				<p class="text-xs text-muted-foreground">
 					{change > 0 ? '▲' : '▼'}
 					{Math.abs(change)}% vs previous
 				</p>

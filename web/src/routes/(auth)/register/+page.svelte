@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { invalid, track } from '#lib/toast.js';
 	import { resolve } from '$app/paths';
 	import PasswordInput from '#lib/components/password-input.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -36,17 +37,21 @@
 		const parsed = schema.safeParse({ ...values, email: values.email.trim() });
 		if (!parsed.success) {
 			errors = fromZod(parsed.error);
+			invalid(errors);
 			return;
 		}
 		errors = {};
 
 		submitting = true;
 		try {
-			await auth.signUp({
-				name: parsed.data.name,
-				email: parsed.data.email,
-				password: parsed.data.password
-			});
+			await track(
+				auth.signUp({
+					name: parsed.data.name,
+					email: parsed.data.email,
+					password: parsed.data.password
+				}),
+				{ loading: 'Creating your account...', success: 'Account created' }
+			);
 		} catch (error) {
 			const result = fromApi(error, ['name', 'email', 'password']);
 			errors = result.fields;
