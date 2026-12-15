@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "bun --watch src/index.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p src/tests",
-    "build": "bun build src/index.ts --outdir dist --target bun",
+    "build:bun": "bun build src/index.ts --outdir dist --target bun",
     "start": "bun dist/index.js",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",

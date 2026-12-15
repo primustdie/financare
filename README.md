@@ -57,7 +57,7 @@ bun run db:migrate
 bun run dev
 ```
 
-Other scripts: `bun run typecheck`, `bun run build`, `bun run start`, `bun run db:generate`, and `bun run db:studio`.
+Other scripts: `bun run typecheck`, `bun run build:bun`, `bun run start`, `bun run db:generate`, and `bun run db:studio`.
 
 #### Tests
 
