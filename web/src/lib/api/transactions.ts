@@ -1,5 +1,6 @@
 import { request } from './client.js';
 import type { TemplateItem } from './templates.js';
+import type { UploadedImage } from './uploads.js';
 import type { TransactionSummary, TransactionType } from './dashboard.js';
 
 export type TransactionItemInput = {
@@ -25,6 +26,7 @@ export type TransactionInput = {
 	items?: TransactionItemInput[];
 	tags?: string[];
 	template_id?: string;
+	images?: UploadedImage[];
 };
 
 export type CreateTransactionResult = {
@@ -121,3 +123,11 @@ export const restoreTransaction = (id: string) =>
 
 export const purgeTransaction = (id: string) =>
 	request<void>(`/transactions/${id}?permanent=true`, { method: 'DELETE' });
+
+export type TransactionImage = { id: string; url: string };
+
+export const attachImage = ({ id, image }: { id: string; image: UploadedImage }) =>
+	request<TransactionImage>(`/transactions/${id}/images`, { method: 'POST', body: image });
+
+export const deleteImage = ({ id, imageId }: { id: string; imageId: string }) =>
+	request<void>(`/transactions/${id}/images/${imageId}`, { method: 'DELETE' });

@@ -16,8 +16,10 @@
 	import { auth } from '#lib/auth.svelte.js';
 	import { ApiError } from '#lib/api/error.js';
 	import SaveTemplate from '#lib/components/save-template.svelte';
-	import { createTransaction } from '#lib/api/transactions.js';
+	import { createTransaction, type TransactionInput } from '#lib/api/transactions.js';
 	import AmountInput from '#lib/components/amount-input.svelte';
+	import ReceiptPhotos from '#lib/components/receipt-photos.svelte';
+	import { PhotoUploads } from '#lib/photo-uploads.svelte.js';
 	import TransactionItems from '#lib/components/transaction-items.svelte';
 	import AccountPicker from '#lib/components/account-picker.svelte';
 	import ChipGroup from '#lib/components/chip-group.svelte';
@@ -43,7 +45,7 @@
 	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
-	import { onMount, untrack } from 'svelte';
+	import { onDestroy, onMount, untrack } from 'svelte';
 	import z from 'zod';
 
 	let { transaction }: { transaction?: Transaction } = $props();
@@ -298,7 +300,16 @@
 		formError = null;
 	};
 
+	const withImages = (input: TransactionInput): TransactionInput =>
+		photos.uploaded.length ? { ...input, images: photos.uploaded } : input;
+
 	const submit = async (event: SubmitEvent) => {
+		if (photos.uploading) {
+			event.preventDefault();
+			toast.info('Wait for the photos to finish uploading');
+			return;
+		}
+
 		event.preventDefault();
 		formError = null;
 
@@ -329,7 +340,10 @@
 						{ loading: 'Saving changes...', success: 'Transaction updated' }
 					)
 				: await track(
-						createTransaction({ input: toTransactionInput(parsed.data), idempotencyKey }),
+						createTransaction({
+							input: withImages(toTransactionInput(parsed.data)),
+							idempotencyKey
+						}),
 						{ loading: 'Recording transaction...', success: 'Transaction recorded' }
 					);
 			await finish(result);
@@ -341,6 +355,10 @@
 			submitting = false;
 		}
 	};
+
+	const photos = new PhotoUploads();
+
+	onDestroy(() => photos.destroy());
 
 	onMount(() => {
 		load();
@@ -534,12 +552,16 @@
 					{/if}
 				</Field.Field>
 
+				{#if !existing}
+					<ReceiptPhotos {photos} />
+				{/if}
+
 				{#if formError}
 					<Field.Error>{formError}</Field.Error>
 				{/if}
 
-				<Button type="submit" disabled={submitting}>
-					{submitting ? 'Saving...' : 'Save'}
+				<Button type="submit" disabled={submitting || photos.uploading}>
+					{submitting ? 'Saving...' : photos.uploading ? 'Uploading photos...' : 'Save'}
 				</Button>
 				{#if !existing}
 					<SaveTemplate onsave={saveTemplate} />

@@ -11,6 +11,7 @@
 	import { deleteTransaction, getTransaction, type Transaction } from '#lib/api/transactions.js';
 	import { auth } from '#lib/auth.svelte.js';
 	import { CATEGORY_ICON, TYPE_FALLBACK_ICON } from '#lib/category-icons.js';
+	import TransactionPhotos from '#lib/components/transaction-photos.svelte';
 	import SaveTemplate from '#lib/components/save-template.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { formatMoney } from '#lib/format.js';
@@ -223,23 +224,12 @@
 			</div>
 		{/if}
 
-		{#if transaction.images.length}
-			<div class="flex flex-col gap-2">
-				<h2 class="font-semibold">Receipt photos</h2>
-				<ul class="grid grid-cols-3 gap-3">
-					{#each transaction.images as image, index (image.id)}
-						<li>
-							<a href={image.url} target="_blank" rel="external noreferrer">
-								<img
-									src={image.url}
-									alt={`Receipt ${index + 1}`}
-									class="aspect-square w-full rounded-none border object-cover"
-								/>
-							</a>
-						</li>
-					{/each}
-				</ul>
-			</div>
+		{#if !transaction.parent_transaction_id}
+			<TransactionPhotos
+				transactionId={transaction.id}
+				images={transaction.images}
+				onchange={load}
+			/>
 		{/if}
 
 		{#if transaction.parent_transaction_id}
