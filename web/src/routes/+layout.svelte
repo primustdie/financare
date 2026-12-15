@@ -1,6 +1,5 @@
 <script lang="ts">
 	import './layout.css';
-	import favicon from '#lib/assets/favicon.svg';
 	import { auth } from '#lib/auth.svelte.js';
 	import { pressFeedback } from '#lib/motion.js';
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
@@ -17,7 +16,6 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
 	<title>Financare</title>
 </svelte:head>
 

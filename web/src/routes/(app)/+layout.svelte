@@ -23,11 +23,7 @@
 {#if auth.status === 'signedIn'}
 	<div class="min-h-svh bg-background lg:pl-64">
 		<Sidebar />
-		<main
-			bind:this={main}
-			use:enterOnMount
-			class="mx-auto w-full max-w-7xl px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pb-10"
-		>
+		<main bind:this={main} use:enterOnMount class="w-full px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pb-10">
 			{@render children()}
 		</main>
 		<TabBar />

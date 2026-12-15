@@ -19,7 +19,10 @@
 <aside
 	class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col gap-6 border-r border-border bg-background p-4 lg:flex"
 >
-	<p class="px-3 pt-2 text-xl font-bold tracking-tight">Financare</p>
+	<div class="flex items-center gap-2.5 px-3 pt-2">
+		<img src="/logo.png" alt="" class="h-6 w-auto dark:invert" />
+		<p class="text-xl font-bold tracking-tight">Financare</p>
+	</div>
 
 	<nav aria-label="Main" class="flex flex-1 flex-col gap-1">
 		{#each NAV as item (item.route)}
