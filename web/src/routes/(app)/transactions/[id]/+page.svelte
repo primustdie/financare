@@ -12,6 +12,7 @@
 	import { auth } from '#lib/auth.svelte.js';
 	import { CATEGORY_ICON, TYPE_FALLBACK_ICON } from '#lib/category-icons.js';
 	import TransactionPhotos from '#lib/components/transaction-photos.svelte';
+	import TransactionsSkeleton from '#lib/components/transactions/transactions-skeleton.svelte';
 	import SaveTemplate from '#lib/components/save-template.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { formatMoney } from '#lib/format.js';
@@ -152,7 +153,7 @@
 			<Button variant="outline" size="sm" onclick={load}>Try again</Button>
 		</div>
 	{:else if !transaction}
-		<p class="text-center text-muted-foreground">Loading...</p>
+		<TransactionsSkeleton part="detail" />
 	{:else}
 		<div class="flex flex-col items-center gap-3">
 			<div class="flex size-16 items-center justify-center rounded-none bg-muted">

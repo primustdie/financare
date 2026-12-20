@@ -4,6 +4,7 @@
 	import { listAccounts, type Account } from '#lib/api/accounts.js';
 	import { listTemplates, recordTemplate, type Template } from '#lib/api/templates.js';
 	import { auth } from '#lib/auth.svelte.js';
+	import ProfileSkeleton from '#lib/components/profile/profile-skeleton.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { formatMoney } from '#lib/format.js';
 	import { track } from '#lib/toast.js';
@@ -79,7 +80,7 @@
 			<Button variant="outline" onclick={load}>Try again</Button>
 		</div>
 	{:else if !templates}
-		<p class="text-muted-foreground">Loading...</p>
+		<ProfileSkeleton part="cards" />
 	{:else if !templates.length}
 		<div class="flex flex-col items-center gap-2 py-10 text-center">
 			<p class="font-semibold">No templates yet</p>

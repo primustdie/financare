@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { listCategories, type Category } from '#lib/api/categories.js';
+	import ProfileSkeleton from '#lib/components/profile/profile-skeleton.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { CATEGORY_ICON, TYPE_FALLBACK_ICON } from '#lib/category-icons.js';
 	import { HugeiconsIcon } from '@hugeicons/svelte';
@@ -70,7 +71,7 @@
 			<Button variant="outline" onclick={load}>Try again</Button>
 		</div>
 	{:else if !categories}
-		<p class="text-muted-foreground">Loading...</p>
+		<ProfileSkeleton part="rows" />
 	{:else}
 		<ul
 			use:stagger

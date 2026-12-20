@@ -6,6 +6,7 @@
 	import { archiveAccount, listAccounts, type AccountList } from '#lib/api/accounts.js';
 	import { ApiError } from '#lib/api/error.js';
 	import { auth } from '#lib/auth.svelte.js';
+	import ProfileSkeleton from '#lib/components/profile/profile-skeleton.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { formatMoney } from '#lib/format.js';
 	import Archive from '@lucide/svelte/icons/archive';
@@ -74,7 +75,7 @@
 			<Button variant="outline" onclick={load}>Try again</Button>
 		</div>
 	{:else if !data}
-		<p class="text-muted-foreground">Loading...</p>
+		<ProfileSkeleton part="accounts" />
 	{:else}
 		<div class="flex flex-col gap-1 rounded-none border border-border bg-card p-5">
 			<p class="text-sm text-muted-foreground">Total balance</p>

@@ -12,6 +12,7 @@
 	import { auth } from '#lib/auth.svelte.js';
 	import OneTimeCard from '#lib/components/plans/one-time-card.svelte';
 	import RecurringCard from '#lib/components/plans/recurring-card.svelte';
+	import PlansSkeleton from '#lib/components/plans/plans-skeleton.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { dayKeyOf } from '#lib/plan-projection.js';
 	import { onMount } from 'svelte';
@@ -76,7 +77,7 @@
 			<Button variant="outline" size="sm" onclick={load}>Try again</Button>
 		</div>
 	{:else if !items}
-		<p class="text-center text-muted-foreground">Loading...</p>
+		<PlansSkeleton part="list" />
 	{:else if items.length === 0}
 		<div class="rounded-none border border-dashed p-6 text-center">
 			<p class="font-semibold">

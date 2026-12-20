@@ -2,6 +2,7 @@
 	import { getActivity, type ActivityDay } from '#lib/api/reports.js';
 	import { buildGrid, startKeyOf, WEEKS } from '#lib/activity.js';
 	import { auth } from '#lib/auth.svelte.js';
+	import HomeSkeleton from '#lib/components/dashboard/home-skeleton.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { dayKeyOf, formatDayKey } from '#lib/plan-projection.js';
 	import { onMount, tick } from 'svelte';
@@ -15,6 +16,7 @@
 	];
 
 	let days = $state<ActivityDay[] | null>(null);
+	let loading = $state(true);
 	let scroller = $state<HTMLDivElement>();
 
 	let today = $derived(dayKeyOf({ date: new Date(), timeZone: auth.user?.timezone }));
@@ -27,6 +29,8 @@
 			if (scroller) scroller.scrollLeft = scroller.scrollWidth;
 		} catch {
 			days = null;
+		} finally {
+			loading = false;
 		}
 	});
 
@@ -88,4 +92,6 @@
 			</div>
 		</Card.Content>
 	</Card.Root>
+{:else if loading}
+	<HomeSkeleton part="activity" />
 {/if}

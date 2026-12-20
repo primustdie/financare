@@ -8,6 +8,8 @@
 	import { formatMoney } from '#lib/format.js';
 	import { Camera01Icon } from '@hugeicons/core-free-icons';
 	import { HugeiconsIcon } from '@hugeicons/svelte';
+	import ListIcon from '@lucide/svelte/icons/list';
+	import MapPin from '@lucide/svelte/icons/map-pin';
 
 	let {
 		transactions,
@@ -48,6 +50,26 @@
 	};
 </script>
 
+{#snippet meta(transaction: TransactionSummary)}
+	{#if transaction.location || transaction.items_count > 0}
+		<p class="flex min-w-0 items-center gap-4 text-sm text-muted-foreground">
+			{#if transaction.location}
+				<span class="flex min-w-0 items-center gap-1.5">
+					<MapPin class="size-4 shrink-0" />
+					<span class="truncate">{transaction.location}</span>
+				</span>
+			{/if}
+			{#if transaction.items_count > 0}
+				<span class="flex shrink-0 items-center gap-1.5">
+					<ListIcon class="size-4" />
+					{transaction.items_count}
+					{transaction.items_count === 1 ? 'item' : 'items'}
+				</span>
+			{/if}
+		</p>
+	{/if}
+{/snippet}
+
 <ul use:stagger>
 	{#each transactions as transaction, index (transaction.id)}
 		<li class="flex gap-3">
@@ -69,10 +91,10 @@
 			</div>
 			<a
 				href={resolve('/(app)/transactions/[id]', { id: transaction.id })}
-				class="mb-3 flex min-w-0 flex-1 items-center gap-3 rounded-none border bg-card p-3 hover:bg-muted"
+				class="mb-3 flex min-w-0 flex-1 items-center gap-3 rounded-none border bg-card p-4 hover:bg-muted"
 			>
-				<div class="flex size-10 shrink-0 items-center justify-center rounded-none bg-muted">
-					<HugeiconsIcon icon={iconOf(transaction)} size={20} />
+				<div class="flex size-12 shrink-0 items-center justify-center rounded-none bg-muted">
+					<HugeiconsIcon icon={iconOf(transaction)} size={22} />
 				</div>
 				<div class="min-w-0 flex-1">
 					<div class="flex items-center gap-2">
@@ -88,7 +110,9 @@
 							{accountName(transaction.account_id)}
 						{/if}
 					</p>
+					<div class="mt-0.5 md:hidden">{@render meta(transaction)}</div>
 				</div>
+				<div class="hidden min-w-0 flex-1 md:block">{@render meta(transaction)}</div>
 				<div class="flex flex-col items-end gap-1">
 					<p class={['font-bold whitespace-nowrap', TONES[transaction.type]]}>
 						{SIGNS[transaction.type]}{formatMoney({ amount: transaction.amount, hidden })}

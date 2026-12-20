@@ -10,6 +10,7 @@
 		type TrashedTransaction
 	} from '#lib/api/transactions.js';
 	import { auth } from '#lib/auth.svelte.js';
+	import ProfileSkeleton from '#lib/components/profile/profile-skeleton.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { formatMoney } from '#lib/format.js';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
@@ -91,7 +92,7 @@
 			<Button variant="outline" onclick={load}>Try again</Button>
 		</div>
 	{:else if !items}
-		<p class="text-muted-foreground">Loading...</p>
+		<ProfileSkeleton part="cards" />
 	{:else if items.length === 0}
 		<div class="rounded-none border border-dashed p-6 text-center">
 			<p class="font-semibold">Trash is empty</p>

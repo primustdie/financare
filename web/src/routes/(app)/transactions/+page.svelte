@@ -16,6 +16,7 @@
 	import { listTransactions } from '#lib/api/transactions.js';
 	import { auth } from '#lib/auth.svelte.js';
 	import DateStrip from '#lib/components/transactions/date-strip.svelte';
+	import TransactionsSkeleton from '#lib/components/transactions/transactions-skeleton.svelte';
 	import Timeline from '#lib/components/transactions/timeline.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -220,7 +221,7 @@
 			<Button variant="outline" size="sm" onclick={load}>Try again</Button>
 		</div>
 	{:else if !transactions}
-		<p class="text-center text-muted-foreground">Loading...</p>
+		<TransactionsSkeleton part="timeline" />
 	{:else if transactions.length === 0}
 		<div class="rounded-none border border-dashed p-6 text-center">
 			<p class="font-semibold">

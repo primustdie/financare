@@ -7,6 +7,7 @@
 	import { auth } from '#lib/auth.svelte.js';
 	import AccountGrid from '#lib/components/dashboard/account-grid.svelte';
 	import ActivityGrid from '#lib/components/dashboard/activity-grid.svelte';
+	import HomeSkeleton from '#lib/components/dashboard/home-skeleton.svelte';
 	import BalanceCard from '#lib/components/dashboard/balance-card.svelte';
 	import ActionNeededList from '#lib/components/dashboard/action-needed-list.svelte';
 	import UpcomingList from '#lib/components/dashboard/upcoming-list.svelte';
@@ -129,7 +130,7 @@
 			<Button variant="outline" size="sm" onclick={load}>Try again</Button>
 		</div>
 	{:else}
-		<p class="text-center text-muted-foreground">Loading...</p>
+		<HomeSkeleton part="accounts" />
 	{/if}
 
 	<ActivityGrid />
@@ -158,5 +159,7 @@
 			<p class="text-muted-foreground">Failed to load monthly summary</p>
 			<Button variant="outline" size="sm" onclick={loadDashboard}>Try again</Button>
 		</div>
+	{:else}
+		<HomeSkeleton part="summary" />
 	{/if}
 </div>
