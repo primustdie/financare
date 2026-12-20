@@ -64,3 +64,9 @@ export const createTemplateFromTransaction = ({
 		method: 'POST',
 		body: { name, source_transaction_id: sourceTransactionId }
 	});
+
+export const updateTemplate = ({ id, input }: { id: string; input: TemplateInput }) =>
+	request<Template>(`/templates/${id}`, { method: 'PATCH', body: input });
+
+export const deleteTemplate = (id: string) =>
+	request<void>(`/templates/${id}`, { method: 'DELETE' });
