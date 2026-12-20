@@ -19,6 +19,7 @@
 	import AccountPicker from '#lib/components/account-picker.svelte';
 	import ChipGroup from '#lib/components/chip-group.svelte';
 	import TransactionItems from '#lib/components/transaction-items.svelte';
+	import PlansSkeleton from '#lib/components/plans/plans-skeleton.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -244,7 +245,7 @@
 			<Button variant="outline" size="sm" onclick={load}>Try again</Button>
 		</div>
 	{:else if !accounts}
-		<p class="text-center text-muted-foreground">Loading...</p>
+		<PlansSkeleton part="form" />
 	{:else if accounts.length === 0}
 		<p class="rounded-none border border-dashed p-6 text-center text-muted-foreground">
 			Add an account before creating a plan

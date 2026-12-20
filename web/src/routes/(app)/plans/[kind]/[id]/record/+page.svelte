@@ -13,6 +13,7 @@
 	import { auth } from '#lib/auth.svelte.js';
 	import AccountPicker from '#lib/components/account-picker.svelte';
 	import TransactionItems from '#lib/components/transaction-items.svelte';
+	import PlansSkeleton from '#lib/components/plans/plans-skeleton.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -175,7 +176,7 @@
 			{unavailable}
 		</p>
 	{:else if !ready}
-		<p class="text-center text-muted-foreground">Loading...</p>
+		<PlansSkeleton part="form" />
 	{:else}
 		<form onsubmit={submit} novalidate>
 			<Field.Group>

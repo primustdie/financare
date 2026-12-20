@@ -9,6 +9,7 @@
 	} from '#lib/api/reports.js';
 	import { auth } from '#lib/auth.svelte.js';
 	import CategoryBreakdown from '#lib/components/reports/category-breakdown.svelte';
+	import ReportsSkeleton from '#lib/components/reports/reports-skeleton.svelte';
 	import SummaryCards from '#lib/components/reports/summary-cards.svelte';
 	import TrendChart from '#lib/components/reports/trend-chart.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -120,7 +121,7 @@
 			<Button variant="outline" size="sm" onclick={() => attempt++}>Try again</Button>
 		</div>
 	{:else if !period}
-		<p class="text-center text-muted-foreground">Loading...</p>
+		<ReportsSkeleton part="period" />
 	{:else}
 		<section class="flex flex-col gap-3">
 			<h2 class="text-lg font-semibold">Summary</h2>
@@ -148,7 +149,7 @@
 		{:else if trend}
 			<TrendChart data={trend} bind:months {hidden} />
 		{:else}
-			<p class="text-center text-muted-foreground">Loading...</p>
+			<ReportsSkeleton part="trend" />
 		{/if}
 	</section>
 </div>

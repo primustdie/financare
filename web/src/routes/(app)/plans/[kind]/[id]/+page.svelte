@@ -22,6 +22,7 @@
 	import { auth } from '#lib/auth.svelte.js';
 	import StatusBadge from '#lib/components/plans/status-badge.svelte';
 	import Timeline from '#lib/components/transactions/timeline.svelte';
+	import PlansSkeleton from '#lib/components/plans/plans-skeleton.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { formatMoney } from '#lib/format.js';
 	import { dayKeyOf, dueLabel, formatDayKey, repeatLabel } from '#lib/plan-projection.js';
@@ -162,7 +163,7 @@
 			<Button variant="outline" size="sm" onclick={load}>Try again</Button>
 		</div>
 	{:else if !plan}
-		<p class="text-center text-muted-foreground">Loading...</p>
+		<PlansSkeleton part="detail" />
 	{:else}
 		<div class="flex flex-col gap-1 rounded-none border bg-card p-5">
 			<div class="flex items-center gap-2">

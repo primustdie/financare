@@ -19,6 +19,7 @@
 	import Palette from '@lucide/svelte/icons/palette';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Sun from '@lucide/svelte/icons/sun';
+	import Copy from '@lucide/svelte/icons/copy';
 	import Tag from '@lucide/svelte/icons/tag';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import UserRound from '@lucide/svelte/icons/user-round';
@@ -209,6 +210,7 @@
 
 	<MenuGroup title="Data">
 		<MenuRow icon={Tag} label="Categories" href={resolve('/(app)/profile/categories')} />
+		<MenuRow icon={Copy} label="Templates" href={resolve('/(app)/profile/templates')} />
 		<MenuRow icon={Trash2} label="Trash" href={resolve('/(app)/profile/trash')} />
 	</MenuGroup>
 

@@ -18,6 +18,7 @@
 	import SaveTemplate from '#lib/components/save-template.svelte';
 	import { createTransaction, type TransactionInput } from '#lib/api/transactions.js';
 	import AmountInput from '#lib/components/amount-input.svelte';
+	import TransactionsSkeleton from '#lib/components/transactions/transactions-skeleton.svelte';
 	import ReceiptPhotos from '#lib/components/receipt-photos.svelte';
 	import { PhotoUploads } from '#lib/photo-uploads.svelte.js';
 	import TransactionItems from '#lib/components/transaction-items.svelte';
@@ -384,7 +385,7 @@
 			<Button variant="outline" size="sm" onclick={load}>Try again</Button>
 		</div>
 	{:else if !accounts}
-		<p class="text-center text-muted-foreground">Loading...</p>
+		<TransactionsSkeleton part="form" />
 	{:else if accounts.length === 0}
 		<p class="rounded-none border border-dashed p-6 text-center text-muted-foreground">
 			Add an account before recording a transaction
