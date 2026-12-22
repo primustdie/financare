@@ -21,6 +21,7 @@
 	import TransactionsSkeleton from '#lib/components/transactions/transactions-skeleton.svelte';
 	import ReceiptPhotos from '#lib/components/receipt-photos.svelte';
 	import { PhotoUploads } from '#lib/photo-uploads.svelte.js';
+	import TagInput from '#lib/components/tag-input.svelte';
 	import TransactionItems from '#lib/components/transaction-items.svelte';
 	import AccountPicker from '#lib/components/account-picker.svelte';
 	import ChipGroup from '#lib/components/chip-group.svelte';
@@ -97,7 +98,8 @@
 		'category_id',
 		'items',
 		'location',
-		'note'
+		'note',
+		'tags'
 	];
 
 	const idempotencyKey = crypto.randomUUID();
@@ -552,6 +554,8 @@
 						<Field.Error>{errors.note}</Field.Error>
 					{/if}
 				</Field.Field>
+
+				<TagInput bind:tags={values.tags} error={errors.tags} />
 
 				{#if !existing}
 					<ReceiptPhotos {photos} />
