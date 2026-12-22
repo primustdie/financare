@@ -17,6 +17,7 @@ export const templateSchema = z
 		category_id: z.string(),
 		location: z.string().trim().max(255, 'At most 255 characters'),
 		note: z.string().trim().max(1000, 'At most 1000 characters'),
+		tags: z.array(z.string()),
 		items: z.array(itemDraft).max(100, 'At most 100 items')
 	})
 	.superRefine((values, ctx) => {
@@ -49,10 +50,11 @@ export const templateDefaults = (template?: Template): TemplateValues => ({
 	category_id: template?.category_id ?? '',
 	location: template?.location ?? '',
 	note: template?.note ?? '',
+	tags: template ? [...template.tags] : [],
 	items: template ? fromApiItems(template.items) : []
 });
 
-export const toTemplateInput = (values: TemplateValues, tags: string[]): TemplateInput => {
+export const toTemplateInput = (values: TemplateValues): TemplateInput => {
 	const isTransfer = values.type === 'TRANSFER';
 	return {
 		name: values.name,
@@ -64,7 +66,7 @@ export const toTemplateInput = (values: TemplateValues, tags: string[]): Templat
 		category_id: !isTransfer && values.category_id ? values.category_id : null,
 		location: values.location || null,
 		note: values.note || null,
-		tags,
+		tags: values.tags,
 		items: isTransfer ? [] : toItemInputs({ items: values.items })
 	};
 };

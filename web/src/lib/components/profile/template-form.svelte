@@ -16,6 +16,7 @@
 	import AccountPicker from '#lib/components/account-picker.svelte';
 	import AmountInput from '#lib/components/amount-input.svelte';
 	import ChipGroup from '#lib/components/chip-group.svelte';
+	import TagInput from '#lib/components/tag-input.svelte';
 	import TransactionItems from '#lib/components/transaction-items.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
@@ -45,6 +46,7 @@
 		'category_id',
 		'location',
 		'note',
+		'tags',
 		'items'
 	];
 
@@ -120,7 +122,7 @@
 
 		submitting = true;
 		try {
-			const input = toTemplateInput(parsed.data, existing?.tags ?? []);
+			const input = toTemplateInput(parsed.data);
 			if (existing) {
 				await track(updateTemplate({ id: existing.id, input }), {
 					loading: 'Saving template...',
@@ -267,6 +269,8 @@
 					<Field.Error>{errors.note}</Field.Error>
 				{/if}
 			</Field.Field>
+
+			<TagInput bind:tags={values.tags} error={errors.tags} />
 
 			{#if formError}
 				<Field.Error>{formError}</Field.Error>
