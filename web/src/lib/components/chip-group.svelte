@@ -2,19 +2,24 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/svelte';
+	import type { Snippet } from 'svelte';
 
 	let {
 		value = $bindable(''),
 		label,
 		options,
 		error,
-		allowClear = false
+		allowClear = false,
+		trailing,
+		footer
 	}: {
 		value?: string;
 		label: string;
 		options: { value: string; label: string; icon?: IconSvgElement }[];
 		error?: string;
 		allowClear?: boolean;
+		trailing?: Snippet;
+		footer?: Snippet;
 	} = $props();
 </script>
 
@@ -36,7 +41,9 @@
 				{option.label}
 			</Button>
 		{/each}
+		{@render trailing?.()}
 	</div>
+	{@render footer?.()}
 	{#if error}
 		<Field.Error>{error}</Field.Error>
 	{/if}
