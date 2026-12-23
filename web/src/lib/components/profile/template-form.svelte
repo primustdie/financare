@@ -12,10 +12,9 @@
 		type Template
 	} from '#lib/api/templates.js';
 	import { auth } from '#lib/auth.svelte.js';
-	import { CATEGORY_ICON, TYPE_FALLBACK_ICON } from '#lib/category-icons.js';
 	import AccountPicker from '#lib/components/account-picker.svelte';
 	import AmountInput from '#lib/components/amount-input.svelte';
-	import ChipGroup from '#lib/components/chip-group.svelte';
+	import CategoryPicker from '#lib/components/category-picker.svelte';
 	import TagInput from '#lib/components/tag-input.svelte';
 	import TransactionItems from '#lib/components/transaction-items.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -64,15 +63,6 @@
 	let isTransfer = $derived(values.type === 'TRANSFER');
 	let hidden = $derived(auth.user?.preferences.hide_balance ?? false);
 	let destinations = $derived(accounts.filter((account) => account.id !== values.account_id));
-	let categoryOptions = $derived(
-		categories
-			.filter((category) => category.type === values.type)
-			.map((category) => ({
-				value: category.id,
-				label: category.name,
-				icon: CATEGORY_ICON[category.icon ?? ''] ?? TYPE_FALLBACK_ICON[category.type]
-			}))
-	);
 
 	let lineTotals = $derived(applyRates({ items: values.items }));
 	let total = $derived(itemsTotal({ items: lineTotals.map((price) => ({ total_price: price })) }));
@@ -244,13 +234,14 @@
 					allowClear
 				/>
 			{:else}
-				<ChipGroup
-					label="Category (optional)"
-					options={categoryOptions}
-					bind:value={values.category_id}
-					error={errors.category_id}
-					allowClear
-				/>
+				{#key values.type}
+					<CategoryPicker
+						type={values.type === 'INCOME' ? 'INCOME' : 'OUTCOME'}
+						bind:categories
+						bind:value={values.category_id}
+						error={errors.category_id}
+					/>
+				{/key}
 				<TransactionItems bind:items={values.items} totals={lineTotals} {errors} />
 			{/if}
 
