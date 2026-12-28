@@ -219,3 +219,19 @@ export const REMINDER_MESSAGE = {
   NOT_FOUND: "Reminder not found",
   NOT_SNOOZABLE: "This reminder can no longer be snoozed",
 } as const;
+
+export const DEBT_MESSAGE = {
+  LISTED: "Debts fetched successfully",
+  FETCHED: "Debt fetched successfully",
+  CREATED: "Debt created successfully",
+  UPDATED: "Debt updated successfully",
+  DELETED: "Debt deleted successfully",
+  PAYMENT_ADDED: "Payment recorded successfully",
+  PAYMENT_DELETED: "Payment deleted successfully",
+  NOT_FOUND: "Debt not found",
+  PAYMENT_NOT_FOUND: "Payment not found",
+  FUTURE_DATE: "The date cannot be in the future",
+  AMOUNT_BELOW_PAID: "The amount cannot be lower than what has already been paid",
+  PAYMENT_EXCEEDS_REMAINING: "The payment exceeds the remaining amount",
+  ALREADY_PAID: "The debt is already fully paid",
+} as const;

@@ -8,6 +8,7 @@ export const relations = defineRelations(schema, (r) => ({
     transactions: r.many.transactions(),
     recurringPlans: r.many.recurringPlans(),
     oneTimePlans: r.many.oneTimePlans(),
+    debts: r.many.debts(),
     reminders: r.many.reminders(),
     templates: r.many.transactionTemplates(),
     refreshTokens: r.many.refreshTokens(),
@@ -222,6 +223,23 @@ export const relations = defineRelations(schema, (r) => ({
     user: r.one.users({
       from: r.idempotencyKeys.userId,
       to: r.users.id,
+      optional: false,
+    }),
+  },
+
+  debts: {
+    user: r.one.users({
+      from: r.debts.userId,
+      to: r.users.id,
+      optional: false,
+    }),
+    payments: r.many.debtPayments(),
+  },
+
+  debtPayments: {
+    debt: r.one.debts({
+      from: r.debtPayments.debtId,
+      to: r.debts.id,
       optional: false,
     }),
   },

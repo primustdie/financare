@@ -813,6 +813,65 @@ Changing `date` on a `MISSED` plan (to today or later) returns it to `PLANNED` a
 
 ---
 
+## 10b. Debts
+
+A debt is money the user owes someone (`PAYABLE`) or someone owes the user (`RECEIVABLE`). Repayments are recorded as payments, in parts or at once. A debt or a payment can optionally move money in an account by sending `account_id`; without it, only the debt is tracked and no balance changes.
+
+| Method | Path                              | Description                                                      |
+| ------ | --------------------------------- | ---------------------------------------------------------------- |
+| GET    | `/debts`                          | List with a summary. Filters `direction`, `status`               |
+| POST   | `/debts`                          | Create                                                           |
+| GET    | `/debts/:id`                      | Detail with payments                                             |
+| PATCH  | `/debts/:id`                      | Update                                                           |
+| DELETE | `/debts/:id`                      | Delete with its payments                                         |
+| POST   | `/debts/:id/payments`             | Record a payment                                                 |
+| DELETE | `/debts/:id/payments/:paymentId`  | Remove a payment                                                 |
+
+**Debt object**
+| Field | Type | Rule |
+|---|---|---|
+| `id` | string | `DEBT001` |
+| `direction` | enum | `PAYABLE` or `RECEIVABLE` |
+| `counterparty` | string | 1 to 100 characters |
+| `amount` | int | 1 to 999,999,999,999 |
+| `paid_amount`, `remaining_amount` | int | Read-only, computed |
+| `status` | enum | Read-only: `OPEN` or `PAID` |
+| `is_overdue` | bool | Read-only: open and `due_date` is before today in the user's timezone |
+| `incurred_at` | datetime | Not in the future, defaults to now |
+| `due_date` | date? | `YYYY-MM-DD` |
+| `note` | string? | Up to 1,000 characters |
+| `transaction_id` | string? | Transaction recorded when the debt was created with `account_id` |
+
+### GET `/debts`
+
+Query: `direction` (`PAYABLE`, `RECEIVABLE`, `ALL`, default) and `status` (`OPEN`, `PAID`, `ALL`, default). Response `200`: `{ summary, debts }`. `summary` is always computed over all of the user's open debts, whatever the filter: `payable_remaining`, `receivable_remaining`, `overdue_count`. Open debts come first by due date (undated last), then paid debts by newest.
+
+### POST `/debts`
+
+Body: `direction`, `counterparty`, `amount`, and optionally `incurred_at`, `due_date`, `note`, `account_id`. With `account_id`, one transaction tagged `debt` is recorded on that account in the same database transaction: an `INCOME` named `Borrowed from <counterparty>` for a `PAYABLE` debt, an `OUTCOME` named `Lent to <counterparty>` for a `RECEIVABLE` one. The account must be active and owned (`422` / `404`). A future `incurred_at` returns `422`. Unknown fields return `400`. Response `201`: the debt object.
+
+### GET `/debts/:id`
+
+The debt object plus `payments`, newest first: `id`, `amount`, `paid_at`, `note`, `transaction_id`.
+
+### PATCH `/debts/:id`
+
+Optional fields, at least one: `counterparty`, `amount`, `incurred_at`, `due_date` (`null` clears it), `note`. `direction` cannot be changed (`400`). `amount` cannot be lower than the paid amount (`422`). Linked transactions are not changed. Response `200`: the debt object.
+
+### POST `/debts/:id/payments`
+
+Body: `amount`, and optionally `paid_at`, `note`, `account_id`. The amount cannot exceed the remaining amount and a settled debt accepts no payment (`422`). The debt row is locked while the payment is checked, so two concurrent payments cannot overpay it. With `account_id`, a transaction tagged `debt` is recorded: an `OUTCOME` named `Debt payment to <counterparty>` for a `PAYABLE` debt, an `INCOME` named `Repayment from <counterparty>` for a `RECEIVABLE` one. Response `201`: the updated debt object.
+
+### DELETE `/debts/:id/payments/:paymentId`
+
+Removes the payment and moves its linked transaction, if any, to the trash. Response `200`: the updated debt object.
+
+### DELETE `/debts/:id`
+
+Removes the debt and its payments and moves every linked transaction to the trash, so account balances return to where they were. Response `204`.
+
+All endpoints require authentication; another user's debt returns the same `404` as an unknown id.
+
 ## 11. Reminders
 
 | Method | Path                    | Description                                         |

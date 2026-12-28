@@ -13,6 +13,7 @@ import uploadRoute from "./upload.route.js";
 import dashboardRoute from "./dashboard.route.js";
 import reportRoute from "./report.route.js";
 import reminderRoute from "./reminder.route.js";
+import debtRoute from "./debt.route.js";
 
 const setupRoutes = (app: Express) => {
   const v1 = Router();
@@ -30,6 +31,7 @@ const setupRoutes = (app: Express) => {
   v1.use("/dashboard", dashboardRoute);
   v1.use("/reports", reportRoute);
   v1.use("/reminders", reminderRoute);
+  v1.use("/debts", debtRoute);
   app.use("/api/v1", v1);
 };
 
