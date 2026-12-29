@@ -65,6 +65,8 @@ Every primary key is a human-readable string made of an entity prefix and a zero
 | PasswordResetToken  | `PRT`   | `PRT001`   |
 | DeviceToken         | `DVC`   | `DVC001`   |
 | TransactionTemplate | `TPL`   | `TPL001`   |
+| Debt                | `DEBT`  | `DEBT001`  |
+| DebtPayment         | `DPAY`  | `DPAY001`  |
 
 Rules:
 
@@ -531,6 +533,33 @@ Fixed-window counters for rate limiting. Infrastructure table: it has no prefixe
 
 Each hit is one atomic `INSERT ... ON CONFLICT DO UPDATE`. All time comparisons use the database clock (`now()`), never the application clock. Index: `rate_limit_reset_at_idx` on `reset_at` for the purge job.
 
+### 4.17 `debt`
+
+| Column           | Type         | Null | Default  | Min / Max                | Notes                                                                                               |
+| ---------------- | ------------ | ---- | -------- | ------------------------ | --------------------------------------------------------------------------------------------------- |
+| `id`             | varchar(20)  | N    | sequence | `DEBT` + 3+ digits       | PK                                                                                                  |
+| `user_id`        | varchar(20)  | N    |          |                          | FK → `user.id`, `ON DELETE CASCADE`                                                                 |
+| `transaction_id` | varchar(20)  | Y    | null     |                          | FK → `transaction.id`, `ON DELETE SET NULL`. The income or outcome recorded when the debt was made |
+| `direction`      | enum         | N    |          | `PAYABLE`, `RECEIVABLE`  | `PAYABLE`: the user owes someone. `RECEIVABLE`: someone owes the user. Cannot be changed             |
+| `counterparty`   | varchar(100) | N    |          | 1 – 100 chars            | Free text, the other person                                                                         |
+| `amount`         | bigint       | N    |          | 1 … MAX_AMOUNT           | Principal                                                                                           |
+| `incurred_at`    | timestamptz  | N    | now()    | Not in the future        |                                                                                                     |
+| `due_date`       | date         | Y    | null     |                          | Interpreted in the user's timezone                                                                  |
+| `note`           | text         | Y    | null     | ≤ 1,000 chars            |                                                                                                     |
+
+### 4.18 `debt_payment`
+
+| Column           | Type        | Null | Default  | Min / Max          | Notes                                                                                  |
+| ---------------- | ----------- | ---- | -------- | ------------------ | -------------------------------------------------------------------------------------- |
+| `id`             | varchar(20) | N    | sequence | `DPAY` + 3+ digits | PK                                                                                     |
+| `debt_id`        | varchar(20) | N    |          |                    | FK → `debt.id`, `ON DELETE CASCADE`                                                    |
+| `transaction_id` | varchar(20) | Y    | null     |                    | FK → `transaction.id`, `ON DELETE SET NULL`. Recorded only when an account was given   |
+| `amount`         | bigint      | N    |          | 1 … MAX_AMOUNT     | The sum of a debt's payments never exceeds `debt.amount`                               |
+| `paid_at`        | timestamptz | N    | now()    | Not in the future  |                                                                                        |
+| `note`           | text        | Y    | null     | ≤ 1,000 chars      |                                                                                        |
+
+Paid amount, remaining amount, status (`OPEN` or `PAID`), and `is_overdue` are computed on every read and never stored. A debt is `PAID` when its payments reach `amount`; it is overdue when it is open and `due_date` is before today in the user's timezone.
+
 ## 5. Relationships
 
 | Relationship                                                            | Cardinality      | Notes                                                                                  |
@@ -544,6 +573,9 @@ Each hit is one atomic `INSERT ... ON CONFLICT DO UPDATE`. All time comparisons 
 | Transaction → TransactionItem                                           | 1 : N            | Optional, maximum 100 per transaction. Never for `TRANSFER`                            |
 | Transaction → Transaction (`parent_transaction_id`)                     | 1 : N (optional) | Admin fee outcome linked to its transfer                                               |
 | Transaction → plan                                                      | N : 0..1         | At most one of `recurring_plan_id` or `one_time_plan_id` is set                        |
+| User → Debt                                                             | 1 : N            | `ON DELETE CASCADE`                                                                    |
+| Debt → DebtPayment                                                      | 1 : N            | Payments are removed with the debt                                                     |
+| Debt, DebtPayment → Transaction                                         | N : 0..1         | Optional link to the transaction that moved money in an account                        |
 | RecurringPlan → PlanOccurrence                                          | 1 : N            | One row per resolved due date                                                          |
 | PlanOccurrence → Transaction                                            | 1 : 0..1         | Null when the occurrence was skipped                                                   |
 | Account → RecurringPlan                                                 | 1 : N            |                                                                                        |
@@ -662,6 +694,8 @@ GROUP BY a.id;
 | Delete category           | Transactions and templates are re-pointed to the fallback category in the same database transaction, then the category row is deleted                                                                     |
 | Delete user               | All user-owned rows removed (`ON DELETE CASCADE` from `user`), then Cloudinary folder `financare/<user_id>/` is deleted by a background job                                                               |
 | Archive or delete account | Templates that use it get `account_id` / `to_account_id` set to null (done in the same database transaction as the archive; the delete path uses `ON DELETE SET NULL`). Unarchiving does not restore them |
+| Delete debt               | Its payments are removed. The transactions linked to the debt and to its payments are moved to the trash (`deleted_at`), so account balances return to where they were                                      |
+| Delete debt payment       | The payment row is removed and its linked transaction, if any, is moved to the trash                                                                                                                      |
 | Delete template           | Row and its template items removed. Transactions created from it are unaffected                                                                                                                                                |
 | Expired tokens            | `refresh_token`, `password_reset_token`, `idempotency_key`, and `rate_limit` rows are purged by a daily job                                                                                                             |
 

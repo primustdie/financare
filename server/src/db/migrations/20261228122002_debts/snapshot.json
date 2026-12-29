@@ -1,0 +1,843 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "2b8dc899-73e4-45cc-8366-0e2ae744ea5b",
+  "prevIds": [
+    "1cf4d4ab-c79b-41d2-bded-7a72ccdcbdf2"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "debt_direction"
+      ],
+      "writes": [
+        "s|enum|public.debt_direction",
+        "n|enum|public.debt_direction",
+        "e|enum|public.debt_direction",
+        "n|type|public.debt_direction"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_sequence",
+      "statementTarget": [
+        "sequence",
+        "public",
+        "debt_id_seq"
+      ],
+      "writes": [
+        "s|seq|public.debt_id_seq",
+        "n|seq|public.debt_id_seq",
+        "e|seq|public.debt_id_seq",
+        "n|rel|public.debt_id_seq"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_sequence",
+      "statementTarget": [
+        "sequence",
+        "public",
+        "debt_payment_id_seq"
+      ],
+      "writes": [
+        "s|seq|public.debt_payment_id_seq",
+        "n|seq|public.debt_payment_id_seq",
+        "e|seq|public.debt_payment_id_seq",
+        "n|rel|public.debt_payment_id_seq"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "debt_payment"
+      ],
+      "writes": [
+        "s|tbl|public.debt_payment",
+        "n|tbl|public.debt_payment",
+        "e|tbl|public.debt_payment",
+        "n|rel|public.debt_payment",
+        "n|type|public.debt_payment",
+        "n|rel|public.debt_payment_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "debt"
+      ],
+      "writes": [
+        "s|tbl|public.debt",
+        "n|tbl|public.debt",
+        "e|tbl|public.debt",
+        "n|rel|public.debt",
+        "n|type|public.debt",
+        "n|rel|public.debt_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.debt_direction"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "debt_payment",
+        "debt_payment_debt_paid_idx"
+      ],
+      "writes": [
+        "s|idx|public.debt_payment_debt_paid_idx",
+        "n|idx|public.debt_payment_debt_paid_idx",
+        "e|idx|public.debt_payment_debt_paid_idx",
+        "n|rel|public.debt_payment_debt_paid_idx"
+      ],
+      "reads": [
+        "n|tbl|public.debt_payment",
+        "n|sch|public",
+        "n|col|public.debt_payment.debt_id",
+        "n|col|public.debt_payment.paid_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "debt",
+        "debt_user_direction_idx"
+      ],
+      "writes": [
+        "s|idx|public.debt_user_direction_idx",
+        "n|idx|public.debt_user_direction_idx",
+        "e|idx|public.debt_user_direction_idx",
+        "n|rel|public.debt_user_direction_idx"
+      ],
+      "reads": [
+        "n|tbl|public.debt",
+        "n|sch|public",
+        "n|col|public.debt.user_id",
+        "n|col|public.debt.direction"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "debt",
+        "debt_user_due_date_idx"
+      ],
+      "writes": [
+        "s|idx|public.debt_user_due_date_idx",
+        "n|idx|public.debt_user_due_date_idx",
+        "e|idx|public.debt_user_due_date_idx",
+        "n|rel|public.debt_user_due_date_idx"
+      ],
+      "reads": [
+        "n|tbl|public.debt",
+        "n|sch|public",
+        "n|col|public.debt.user_id",
+        "n|col|public.debt.due_date"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "debt_payment"
+      ],
+      "writes": [
+        "s|fk|public.debt_payment.debt_payment_debt_id_debt_id_fkey",
+        "n|fk|public.debt_payment.debt_payment_debt_id_debt_id_fkey",
+        "e|fk|public.debt_payment.debt_payment_debt_id_debt_id_fkey",
+        "n|con|public.debt_payment.debt_payment_debt_id_debt_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.debt_payment",
+        "n|sch|public",
+        "n|tbl|public.debt",
+        "n|sch|public",
+        "n|col|public.debt_payment.debt_id",
+        "n|col|public.debt.id",
+        "e|uniqueness|public.debt.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "debt_payment"
+      ],
+      "writes": [
+        "s|fk|public.debt_payment.debt_payment_transaction_id_transaction_id_fkey",
+        "n|fk|public.debt_payment.debt_payment_transaction_id_transaction_id_fkey",
+        "e|fk|public.debt_payment.debt_payment_transaction_id_transaction_id_fkey",
+        "n|con|public.debt_payment.debt_payment_transaction_id_transaction_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.debt_payment",
+        "n|sch|public",
+        "n|tbl|public.transaction",
+        "n|sch|public",
+        "n|col|public.debt_payment.transaction_id",
+        "n|col|public.transaction.id",
+        "e|uniqueness|public.transaction.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "debt"
+      ],
+      "writes": [
+        "s|fk|public.debt.debt_user_id_user_id_fkey",
+        "n|fk|public.debt.debt_user_id_user_id_fkey",
+        "e|fk|public.debt.debt_user_id_user_id_fkey",
+        "n|con|public.debt.debt_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.debt",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.debt.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "debt"
+      ],
+      "writes": [
+        "s|fk|public.debt.debt_transaction_id_transaction_id_fkey",
+        "n|fk|public.debt.debt_transaction_id_transaction_id_fkey",
+        "e|fk|public.debt.debt_transaction_id_transaction_id_fkey",
+        "n|con|public.debt.debt_transaction_id_transaction_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.debt",
+        "n|sch|public",
+        "n|tbl|public.transaction",
+        "n|sch|public",
+        "n|col|public.debt.transaction_id",
+        "n|col|public.transaction.id",
+        "e|uniqueness|public.transaction.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "debt_payment",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "debt",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "debt_direction",
+        "values": [
+          "PAYABLE",
+          "RECEIVABLE"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt_payment",
+        "name": "id",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "prefixed_id('DPAY', nextval('debt_payment_id_seq'))",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt_payment",
+        "name": "debt_id",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt_payment",
+        "name": "transaction_id",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt_payment",
+        "name": "amount",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt_payment",
+        "name": "paid_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt_payment",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt_payment",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt",
+        "name": "id",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "prefixed_id('DEBT', nextval('debt_id_seq'))",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt",
+        "name": "user_id",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt",
+        "name": "transaction_id",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt",
+        "name": "direction",
+        "type": "debt_direction",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt",
+        "name": "counterparty",
+        "type": "varchar(100)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt",
+        "name": "amount",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt",
+        "name": "incurred_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt",
+        "name": "due_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt_payment",
+        "name": "debt_payment_debt_paid_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "debt_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "paid_at",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt",
+        "name": "debt_user_direction_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "direction",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt",
+        "name": "debt_user_due_date_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "due_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt_payment",
+        "name": "debt_payment_debt_id_debt_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "debt_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "debt",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt_payment",
+        "name": "debt_payment_transaction_id_transaction_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "transaction_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "transaction",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt",
+        "name": "debt_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt",
+        "name": "debt_transaction_id_transaction_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "transaction_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "transaction",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt_payment",
+        "name": "debt_payment_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt",
+        "name": "debt_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt_payment",
+        "name": "debt_payment_id_format",
+        "value": "\"id\" ~ '^DPAY[0-9]{3,}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt_payment",
+        "name": "debt_payment_amount_range",
+        "value": "\"amount\" > 0 AND \"amount\" <= 999999999999",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt",
+        "name": "debt_id_format",
+        "value": "\"id\" ~ '^DEBT[0-9]{3,}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "debt",
+        "name": "debt_amount_range",
+        "value": "\"amount\" > 0 AND \"amount\" <= 999999999999",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "debt_id_seq",
+        "incrementBy": "1",
+        "minValue": "1",
+        "maxValue": "9223372036854775807",
+        "startWith": "1",
+        "cacheSize": 1,
+        "cycle": false,
+        "entityType": "sequences"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "debt_payment_id_seq",
+        "incrementBy": "1",
+        "minValue": "1",
+        "maxValue": "9223372036854775807",
+        "startWith": "1",
+        "cacheSize": 1,
+        "cycle": false,
+        "entityType": "sequences"
+      }
+    }
+  ]
+}
