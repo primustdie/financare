@@ -2,6 +2,7 @@
 	import { track } from '#lib/toast.js';
 	import { listAccounts, type AccountList } from '#lib/api/accounts.js';
 	import { listCategories, type Category } from '#lib/api/categories.js';
+	import { listDebts, type DebtList } from '#lib/api/debts.js';
 	import { getDashboard, type Dashboard } from '#lib/api/dashboard.js';
 	import { listOneTimePlans, listRecurringPlans } from '#lib/api/plans.js';
 	import { auth } from '#lib/auth.svelte.js';
@@ -9,6 +10,7 @@
 	import ActivityGrid from '#lib/components/dashboard/activity-grid.svelte';
 	import HomeSkeleton from '#lib/components/dashboard/home-skeleton.svelte';
 	import BalanceCard from '#lib/components/dashboard/balance-card.svelte';
+	import DebtSummary from '#lib/components/dashboard/debt-summary.svelte';
 	import ActionNeededList from '#lib/components/dashboard/action-needed-list.svelte';
 	import UpcomingList from '#lib/components/dashboard/upcoming-list.svelte';
 	import RecentTransactions from '#lib/components/dashboard/recent-transactions.svelte';
@@ -59,6 +61,16 @@
 		}
 	};
 
+	let debts = $state<DebtList | null>(null);
+
+	const loadDebts = async () => {
+		try {
+			debts = await listDebts();
+		} catch {
+			debts = null;
+		}
+	};
+
 	let categories = $state<Category[]>([]);
 
 	const loadCategories = async () => {
@@ -85,6 +97,7 @@
 		load();
 		loadDashboard();
 		loadPrepare();
+		loadDebts();
 		loadCategories();
 	});
 </script>
@@ -146,6 +159,9 @@
 					<UpcomingList items={dashboard.upcoming_reminders} {today} {hidden} />
 				{/if}
 			</div>
+		{/if}
+		{#if debts && debts.debts.some((debt) => debt.status === 'OPEN')}
+			<DebtSummary data={debts} {today} {hidden} />
 		{/if}
 		<RecentTransactions
 			transactions={dashboard.recent_transactions}
