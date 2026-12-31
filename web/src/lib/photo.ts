@@ -3,7 +3,9 @@ export const MAX_PHOTOS = 5;
 const MAX_EDGE = 1600;
 const QUALITY = 0.7;
 
-export const PHOTO_ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,image/heif';
+export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+
+export const PHOTO_ACCEPT = PHOTO_TYPES.join(',');
 
 export const compressPhoto = async (file: File): Promise<Blob> => {
 	let bitmap: ImageBitmap;
