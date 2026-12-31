@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { PHOTO_ACCEPT } from '#lib/photo.js';
+	import { PHOTO_ACCEPT, PHOTO_TYPES } from '#lib/photo.js';
 	import Plus from '@lucide/svelte/icons/plus';
 
 	let {
@@ -21,7 +21,19 @@
 		event.currentTarget.value = '';
 		if (files.length) onpick(files.slice(0, limit));
 	};
+
+	const paste = (event: ClipboardEvent) => {
+		if (disabled || busy) return;
+		const files = Array.from(event.clipboardData?.files ?? []).filter((file) =>
+			PHOTO_TYPES.includes(file.type)
+		);
+		if (!files.length) return;
+		event.preventDefault();
+		onpick(files.slice(0, limit));
+	};
 </script>
+
+<svelte:window onpaste={paste} />
 
 <input
 	bind:this={input}
@@ -35,6 +47,7 @@
 	type="button"
 	{disabled}
 	aria-label="Add photo"
+	title="Add a photo, or paste one from the clipboard"
 	onclick={() => input?.click()}
 	class="flex aspect-square w-full flex-col items-center justify-center gap-1 border border-dashed border-border text-muted-foreground hover:bg-muted disabled:opacity-50"
 >
