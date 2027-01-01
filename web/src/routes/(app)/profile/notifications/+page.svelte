@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { ApiError } from '#lib/api/error.js';
 	import { auth } from '#lib/auth.svelte.js';
+	import EmailVerification from '#lib/components/profile/email-verification.svelte';
 	import ToggleSwitch from '#lib/components/toggle-switch.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
@@ -18,6 +19,7 @@
 	let end = $state(current?.quiet_hours?.end ?? '07:00');
 	let push = $state(current?.push ?? true);
 	let emailFallback = $state(current?.email_fallback ?? false);
+	let verified = $derived(auth.user?.email_verified ?? false);
 	let saving = $state(false);
 	let error = $state<string | null>(null);
 
@@ -103,14 +105,24 @@
 					onchange={(checked) => (push = checked)}
 				/>
 			</div>
+			<EmailVerification />
 			<div class="flex items-center justify-between gap-4">
 				<div>
 					<p id="email-label" class="font-medium">Email fallback</p>
-					<p class="text-sm text-muted-foreground">Email you when push can't be delivered</p>
+					<p class="text-sm text-muted-foreground">
+						{#if !verified && emailFallback}
+							Paused until you verify your email
+						{:else if !verified}
+							Verify your email to turn this on
+						{:else}
+							Email you when push can't be delivered
+						{/if}
+					</p>
 				</div>
 				<ToggleSwitch
 					checked={emailFallback}
 					labelledby="email-label"
+					disabled={!verified && !emailFallback}
 					onchange={(checked) => (emailFallback = checked)}
 				/>
 			</div>

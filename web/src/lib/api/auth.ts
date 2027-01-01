@@ -5,6 +5,7 @@ export type User = {
 	id: string;
 	name: string;
 	email: string;
+	email_verified: boolean;
 	timezone: string;
 	preferences: { hide_balance: boolean };
 	notification_preferences: {

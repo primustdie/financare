@@ -18,3 +18,8 @@ export const updateNotificationPreferences = (input: User['notification_preferen
 		method: 'PATCH',
 		body: input
 	});
+
+export const sendEmailCode = () => request<null>('/me/email/verification', { method: 'POST' });
+
+export const verifyEmail = (code: string) =>
+	request<User>('/me/email/verify', { method: 'POST', body: { code } });
