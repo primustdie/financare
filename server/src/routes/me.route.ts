@@ -29,6 +29,14 @@ meRoute.patch(
   asyncHandler(MeController.updateNotificationPreferences),
 );
 
+meRoute.post("/email/verification", asyncHandler(MeController.sendEmailCode));
+
+meRoute.post(
+  "/email/verify",
+  validate({ body: MeValidation.VERIFY_EMAIL }),
+  asyncHandler(MeController.verifyEmail),
+);
+
 meRoute.patch(
   "/preferences",
   validate({ body: MeValidation.PREFERENCES }),

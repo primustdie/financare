@@ -2,7 +2,7 @@ import { rescheduleUserReminders } from "../../utils/reminder.util.js";
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { users } from "../../db/schema/users.js";
-import { AUTH_MESSAGE } from "../../constants/response.message.js";
+import { AUTH_MESSAGE, ME_MESSAGE } from "../../constants/response.message.js";
 import { ApiError } from "../../utils/api.error.util.js";
 import { profileColumns } from "../../utils/profile.util.js";
 import { NotificationPreferencesInput } from "../../validations/me.validation.js";
@@ -14,6 +14,20 @@ export const updateNotificationPreferences = async ({
   userId: string;
   input: NotificationPreferencesInput;
 }) => {
+  if (input.email_fallback === true) {
+    const [current] = await db
+      .select({
+        verifiedAt: users.emailVerifiedAt,
+        enabled: users.emailFallback,
+      })
+      .from(users)
+      .where(and(eq(users.id, userId), isNull(users.deletedAt)));
+
+    if (current && !current.verifiedAt && !current.enabled) {
+      throw ApiError.businessRule(ME_MESSAGE.EMAIL_NOT_VERIFIED);
+    }
+  }
+
   const [row] = await db
     .update(users)
     .set({

@@ -1,6 +1,6 @@
 import { SignJWT } from "jose";
 import { env } from "../config/env.js";
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";
 
 const accessSecret = new TextEncoder().encode(env?.JWT_ACCESS_SECRET);
 
@@ -17,6 +17,20 @@ export const signAccessToken = (userId: string, sessionId: string) =>
     .sign(accessSecret);
 
 export const PASSWORD_RESET_TTL_MINUTES = 30;
+
+export const EMAIL_CODE_TTL_MINUTES = 15;
+export const EMAIL_CODE_MAX_ATTEMPTS = 5;
+
+export const generateEmailCode = () =>
+  randomInt(0, 1_000_000).toString().padStart(6, "0");
+
+export const hashEmailCode = ({
+  userId,
+  code,
+}: {
+  userId: string;
+  code: string;
+}) => hashToken(`${userId}:${code}`);
 
 export const generateOpaqueToken = () => {
   const raw = randomBytes(32).toString("base64url");

@@ -54,6 +54,9 @@ export class ApiError extends Error {
       data,
     );
   }
+  static serviceUnavailable(message: string) {
+    return new ApiError(503, message, "SERVICE_UNAVAILABLE");
+  }
   static businessRule(message: string, data?: unknown) {
     return new ApiError(
       422,

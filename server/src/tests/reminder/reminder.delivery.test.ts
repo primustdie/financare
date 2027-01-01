@@ -108,7 +108,7 @@ describe("deliverReminders", () => {
   });
 
   it("falls back to email when push is disabled and fallback is on", async () => {
-    const user = await newUser({ pushEnabled: false, emailFallback: true });
+    const user = await newUser({ pushEnabled: false, emailFallback: true, emailVerifiedAt: new Date() });
     await addDevice(user);
     const plan = await insertOneTimePlan({ userId: user.userId, date: dayInJakarta(1), name: "Visa" });
     const id = await insertReminder({ userId: user.userId, oneTimePlanId: plan, dueDate: dayInJakarta(1) });
@@ -120,11 +120,31 @@ describe("deliverReminders", () => {
   });
 
   it("falls back to email when the user has no device", async () => {
-    const user = await newUser({ emailFallback: true });
+    const user = await newUser({ emailFallback: true, emailVerifiedAt: new Date() });
     const plan = await insertOneTimePlan({ userId: user.userId, date: dayInJakarta(1) });
     const id = await insertReminder({ userId: user.userId, oneTimePlanId: plan, dueDate: dayInJakarta(1) });
     await deliverReminders();
     expect((await reminderRow(id)).channel).toBe("EMAIL");
+  });
+
+  it("does not email an address that is not verified", async () => {
+    const user = await newUser({ emailFallback: true });
+    const plan = await insertOneTimePlan({ userId: user.userId, date: dayInJakarta(1) });
+    const id = await insertReminder({ userId: user.userId, oneTimePlanId: plan, dueDate: dayInJakarta(1) });
+    await deliverReminders();
+    expect((await reminderRow(id)).status).toBe("SKIPPED");
+    expect(fakeDelivery.mails.some((mail) => mail.to === user.email)).toBe(false);
+  });
+
+  it("does not email an unverified address after a push is rejected as invalid", async () => {
+    const user = await newUser({ emailFallback: true });
+    await addDevice(user);
+    fakeDelivery.pushOutcome = (devices) => devices.map((d) => ({ token: d.token, result: "invalid" }));
+    const plan = await insertOneTimePlan({ userId: user.userId, date: dayInJakarta(1) });
+    const id = await insertReminder({ userId: user.userId, oneTimePlanId: plan, dueDate: dayInJakarta(1) });
+    await deliverReminders();
+    expect((await reminderRow(id)).channel).not.toBe("EMAIL");
+    expect(fakeDelivery.mails.some((mail) => mail.to === user.email)).toBe(false);
   });
 
   it("skips the reminder when there is no way to deliver it", async () => {
@@ -136,7 +156,7 @@ describe("deliverReminders", () => {
   });
 
   it("deletes tokens rejected as invalid and falls back to email", async () => {
-    const user = await newUser({ emailFallback: true });
+    const user = await newUser({ emailFallback: true, emailVerifiedAt: new Date() });
     const token = await addDevice(user);
     fakeDelivery.pushOutcome = (devices) => devices.map((d) => ({ token: d.token, result: "invalid" }));
     const plan = await insertOneTimePlan({ userId: user.userId, date: dayInJakarta(1) });

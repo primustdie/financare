@@ -15,6 +15,7 @@ export const profileColumns = {
   quietHoursEnd: users.quietHoursEnd,
   pushEnabled: users.pushEnabled,
   emailFallback: users.emailFallback,
+  emailVerifiedAt: users.emailVerifiedAt,
 };
 
 type ProfileRow = {
@@ -28,6 +29,7 @@ type ProfileRow = {
   quietHoursEnd: string | null;
   pushEnabled: boolean;
   emailFallback: boolean;
+  emailVerifiedAt: Date | null;
 };
 
 const clock = (value: string) => value.slice(0, 5);
@@ -46,6 +48,7 @@ export const toProfileResponse = (row: ProfileRow) => ({
   id: row.id,
   name: row.name,
   email: row.email,
+  email_verified: row.emailVerifiedAt !== null,
   timezone: row.timezone,
   preferences: { hide_balance: row.hideBalance },
   notification_preferences: toNotificationPreferences(row),

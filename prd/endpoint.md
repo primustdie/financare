@@ -206,6 +206,8 @@ Web rules (implemented):
 | GET    | `/me`                          | 🔒     | Profile + preferences                |
 | PATCH  | `/me`                          | 🔒     | Update name, timezone                |
 | POST   | `/me/password`                 | 🔒     | Change password                      |
+| POST   | `/me/email/verification`       | 🔒     | Email a verification code            |
+| POST   | `/me/email/verify`             | 🔒     | Verify the email with the code       |
 | PATCH  | `/me/notification-preferences` | 🔒     | Send time, quiet hours, channels     |
 | PATCH  | `/me/preferences`              | 🔒     | Display preferences (`hide_balance`) |
 | DELETE | `/me`                          | 🔒     | Delete account and all data          |
@@ -224,6 +226,7 @@ Web rules (implemented):
     "id": "u1",
     "name": "Apri",
     "email": "apri@mail.com",
+    "email_verified": false,
     "timezone": "Asia/Makassar",
     "preferences": { "hide_balance": false },
     "notification_preferences": {
@@ -246,7 +249,15 @@ Request: `{ "current_password", "new_password" }` (new password 8 to 128 charact
 
 ### PATCH `/me/notification-preferences`
 
-Request (at least one field): `{ "send_time": "08:00", "quiet_hours": { "start", "end" } | null, "push": true, "email_fallback": true }`. Times are `HH:MM`, 24 hours. `quiet_hours` start and end must differ; `null` clears both. Response `200`: the updated `notification_preferences` object (same shape as in `GET /me`).
+Request (at least one field): `{ "send_time": "08:00", "quiet_hours": { "start", "end" } | null, "push": true, "email_fallback": true }`. Times are `HH:MM`, 24 hours. `quiet_hours` start and end must differ; `null` clears both. Response `200`: the updated `notification_preferences` object (same shape as in `GET /me`). Errors: `422 BUSINESS_RULE` when `email_fallback` is switched from `false` to `true` while the email is not verified (turning it off is always allowed, and an account that already had it on can keep saving `true`; delivery stays paused until the email is verified).
+
+### POST `/me/email/verification`
+
+No body. Sends a 6 digit code to the account email and replaces any earlier code. Response `200`. The code is valid for 15 minutes, works once, and only its hash is stored. Login and the rest of the app do not require a verified email; verification only unlocks email notifications. Errors: `422 BUSINESS_RULE` when the email is already verified; `429` with `Retry-After` when a code was requested less than a minute ago, or when 5 codes were requested within an hour; `503` when the email cannot be sent (or email is not configured), in which case the code is discarded.
+
+### POST `/me/email/verify`
+
+Request: `{ "code" }` (exactly 6 digits). Response `200` with the full profile (same shape as `GET /me`, `email_verified: true`). Errors: `400 VALIDATION_ERROR` with `errors.code` for a wrong, expired, or missing code (identical body for all of them). After 5 wrong attempts the code is discarded and a new one must be requested. Verifying an already verified email returns `200`.
 
 ### PATCH `/me/preferences`
 
@@ -982,7 +993,7 @@ Reminder delivery notes (not verified against real services; push uses the FCM H
 
 - Reminders are created when a plan is created, updated, resumed or when the user's timezone or send time changes; one per `reminder_offsets` entry at `notif_send_time` in the user's timezone. Pausing, completing or cancelling a plan removes unsent reminders.
 - Due reminders are grouped into one notification per user per run, with `reminder_ids` and deep link `financare://action-needed`.
-- Quiet hours defer delivery; push is used when enabled and a device exists, otherwise email when `email_fallback` is on, otherwise the reminder is `SKIPPED`.
+- Quiet hours defer delivery; push is used when enabled and a device exists, otherwise email when `email_fallback` is on and the email is verified, otherwise the reminder is `SKIPPED`.
 - A failed attempt is retried with exponential backoff (1, 2, 4, 8 minutes); the fifth failed attempt marks it `FAILED`. Tokens rejected by FCM are deleted.
 - With `hide_balance` on, notification text has no balance figures.
 

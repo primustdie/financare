@@ -57,6 +57,7 @@ describe("GET /me", () => {
       id: user.userId,
       name: "Test",
       email: user.email,
+      email_verified: false,
       timezone: "Asia/Jakarta",
       preferences: { hide_balance: false },
       notification_preferences: {
@@ -216,6 +217,7 @@ describe("PATCH /me/preferences", () => {
 describe("PATCH /me/notification-preferences", () => {
   it("200: updates every field and returns the notification preferences", async () => {
     const user = await newUser();
+    await db.update(users).set({ emailVerifiedAt: new Date() }).where(eq(users.id, user.userId));
 
     const res = await call("PATCH", "/me/notification-preferences", user.accessToken, {
       send_time: "07:30",

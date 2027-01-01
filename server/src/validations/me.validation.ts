@@ -48,6 +48,12 @@ export class MeValidation {
     .strict()
     .refine(atLeastOneField, { message: "at least one field is required" });
 
+  static VERIFY_EMAIL = z
+    .object({
+      code: z.string().trim().regex(/^\d{6}$/, "code must be 6 digits"),
+    })
+    .strict();
+
   static PREFERENCES = z.object({ hide_balance: z.boolean() }).strict();
 
   static DELETE_ACCOUNT = z
@@ -65,5 +71,6 @@ export type ChangePasswordInput = z.infer<typeof MeValidation.CHANGE_PASSWORD>;
 export type NotificationPreferencesInput = z.infer<
   typeof MeValidation.NOTIFICATION_PREFERENCES
 >;
+export type VerifyEmailInput = z.infer<typeof MeValidation.VERIFY_EMAIL>;
 export type PreferencesInput = z.infer<typeof MeValidation.PREFERENCES>;
 export type DeleteAccountInput = z.infer<typeof MeValidation.DELETE_ACCOUNT>;
