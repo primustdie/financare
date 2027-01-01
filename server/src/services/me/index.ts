@@ -1,5 +1,7 @@
 import { changePassword } from "./me.change.password.service.js";
 import { deleteAccount } from "./me.delete.service.js";
+import { sendEmailCode } from "./me.email.send.code.service.js";
+import { verifyEmail } from "./me.email.verify.service.js";
 import { getProfile } from "./me.get.service.js";
 import { updateNotificationPreferences } from "./me.notification.preferences.service.js";
 import { updatePreferences } from "./me.preferences.service.js";
@@ -10,6 +12,8 @@ export default class MeService {
   static updateProfile = updateProfile;
   static changePassword = changePassword;
   static updateNotificationPreferences = updateNotificationPreferences;
+  static sendEmailCode = sendEmailCode;
+  static verifyEmail = verifyEmail;
   static updatePreferences = updatePreferences;
   static deleteAccount = deleteAccount;
 }

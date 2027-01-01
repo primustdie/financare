@@ -1,9 +1,11 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  char,
   check,
   pgSequence,
   pgTable,
+  smallint,
   time,
   timestamp,
   uniqueIndex,
@@ -30,6 +32,12 @@ export const users = pgTable(
     quietHoursEnd: time("quiet_hours_end"),
     pushEnabled: boolean("push_enabled").notNull().default(true),
     emailFallback: boolean("email_fallback").notNull().default(false),
+    emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
+    emailCodeHash: char("email_code_hash", { length: 64 }),
+    emailCodeExpiresAt: timestamp("email_code_expires_at", {
+      withTimezone: true,
+    }),
+    emailCodeAttempts: smallint("email_code_attempts").notNull().default(0),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -42,6 +50,10 @@ export const users = pgTable(
   (t) => [
     uniqueIndex("user_email_lower_unique").on(sql`lower(${t.email})`),
     check("user_id_format", sql`${t.id} ~ '^USR[0-9]{3,}$'`),
+    check(
+      "user_email_code_pair",
+      sql`(${t.emailCodeHash} IS NULL) = (${t.emailCodeExpiresAt} IS NULL)`,
+    ),
     check(
       "user_quiet_hours_pair",
       sql`(${t.quietHoursStart} IS NULL) = (${t.quietHoursEnd} IS NULL)`,

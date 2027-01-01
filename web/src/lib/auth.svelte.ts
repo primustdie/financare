@@ -4,7 +4,8 @@ import {
 	logoutAllSessions,
 	updateNotificationPreferences,
 	updatePreferences,
-	updateProfile
+	updateProfile,
+	verifyEmail
 } from '#lib/api/profile.js';
 import { setAccessToken } from '#lib/api/token.js';
 
@@ -60,6 +61,10 @@ class AuthStore {
 	async saveNotifications(input: api.User['notification_preferences']) {
 		const notification_preferences = await updateNotificationPreferences(input);
 		if (this.user) this.user = { ...this.user, notification_preferences };
+	}
+
+	async verifyEmail(code: string) {
+		this.user = await verifyEmail(code);
 	}
 
 	async signOutAll() {

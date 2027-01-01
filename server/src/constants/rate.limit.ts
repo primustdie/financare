@@ -9,4 +9,11 @@ export const FORGOT_PASSWORD_LIMIT = {
   windowMs: 15 * 60 * 1000,
 } as const;
 
+export const EMAIL_CODE_COOLDOWN_LIMIT = { limit: 1, windowMs: 60 * 1000 } as const;
+
+export const EMAIL_CODE_HOURLY_LIMIT = {
+  limit: 5,
+  windowMs: 60 * 60 * 1000,
+} as const;
+
 export const UPLOAD_SIGN_LIMIT = { limit: 30, windowMs: 60 * 60 * 1000 } as const;

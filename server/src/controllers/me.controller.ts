@@ -12,6 +12,7 @@ import {
   NotificationPreferencesInput,
   PreferencesInput,
   UpdateProfileInput,
+  VerifyEmailInput,
 } from "../validations/me.validation.js";
 
 export class MeController {
@@ -56,6 +57,22 @@ export class MeController {
       ME_MESSAGE.NOTIFICATION_PREFERENCES_UPDATED,
       toNotificationPreferences(profile),
     );
+  };
+
+  static sendEmailCode = async (req: Request, res: Response) => {
+    await MeService.sendEmailCode({ userId: req.user!.id });
+    ApiResponse.ok(res, ME_MESSAGE.EMAIL_CODE_SENT, null);
+  };
+
+  static verifyEmail = async (
+    req: Request<unknown, unknown, VerifyEmailInput>,
+    res: Response,
+  ) => {
+    const profile = await MeService.verifyEmail({
+      userId: req.user!.id,
+      input: req.body,
+    });
+    ApiResponse.ok(res, ME_MESSAGE.EMAIL_VERIFIED, toProfileResponse(profile));
   };
 
   static updatePreferences = async (

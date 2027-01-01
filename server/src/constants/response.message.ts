@@ -74,6 +74,14 @@ export const ME_MESSAGE = {
   DEVICE_REGISTERED: "Device registered successfully",
   DEVICE_REMOVED: "Device removed successfully",
   DEVICE_NOT_FOUND: "Device not found",
+  EMAIL_CODE_SENT: "Verification code sent",
+  EMAIL_VERIFIED: "Email verified successfully",
+  EMAIL_ALREADY_VERIFIED: "Your email is already verified",
+  EMAIL_NOT_VERIFIED: "Verify your email before enabling email notifications",
+  EMAIL_CODE_INVALID: "The code is invalid or has expired",
+  EMAIL_CODE_TOO_SOON: "Please wait before requesting another code",
+  EMAIL_CODE_LIMIT: "Too many codes requested, try again later",
+  EMAIL_SEND_FAILED: "Could not send the verification email, try again later",
 } as const;
 
 export const ACCOUNT_MESSAGE = {

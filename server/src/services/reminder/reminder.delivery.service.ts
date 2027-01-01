@@ -128,6 +128,7 @@ const deliverToUser = async (
       email: users.email,
       pushEnabled: users.pushEnabled,
       emailFallback: users.emailFallback,
+      emailVerifiedAt: users.emailVerifiedAt,
       hideBalance: users.hideBalance,
       quietStart: users.quietHoursStart,
       quietEnd: users.quietHoursEnd,
@@ -138,6 +139,9 @@ const deliverToUser = async (
     .where(eq(users.id, userId));
 
   if (!user) return;
+
+  const canEmail =
+    user.emailFallback && user.emailVerifiedAt !== null && mailClient.isConfigured();
 
   if (inQuietHours(user.localTime, user.quietStart, user.quietEnd)) {
     await release(group.map((reminder) => reminder.id));
@@ -191,7 +195,7 @@ const deliverToUser = async (
     if (results.some((r) => r.result === "ok")) {
       await markSent(ids, "PUSH");
       summary.sent = (summary.sent ?? 0) + ids.length;
-    } else if (invalid.length === results.length && user.emailFallback && mailClient.isConfigured()) {
+    } else if (invalid.length === results.length && canEmail) {
       await sendByEmail(user.email, live, user.hideBalance, ids, summary);
     } else {
       await markRetry(ids);
@@ -200,7 +204,7 @@ const deliverToUser = async (
     return;
   }
 
-  if (user.emailFallback && mailClient.isConfigured()) {
+  if (canEmail) {
     await sendByEmail(user.email, live, user.hideBalance, ids, summary);
     return;
   }

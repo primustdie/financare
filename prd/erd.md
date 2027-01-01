@@ -93,6 +93,10 @@ erDiagram
         time quiet_hours_end
         boolean push_enabled
         boolean email_fallback
+        timestamptz email_verified_at
+        string email_code_hash
+        timestamptz email_code_expires_at
+        smallint email_code_attempts
         timestamptz deleted_at
     }
 
@@ -298,6 +302,10 @@ Conventions: money is `bigint` in IDR with no decimals; timestamps are `timestam
 | `quiet_hours_end`   | time         | Y    | null           |                      |                                                                  |
 | `push_enabled`      | boolean      | N    | `true`         |                      |                                                                  |
 | `email_fallback`    | boolean      | N    | `false`        |                      | Email is used when push is disabled or has no device token       |
+| `email_verified_at` | timestamptz  | Y    | null           |                      | Set when the email code is confirmed; email notifications need it |
+| `email_code_hash`   | char(64)     | Y    | null           |                      | SHA-256 of the user id and the 6 digit code; set and cleared with `email_code_expires_at` |
+| `email_code_expires_at` | timestamptz | Y | null           |                      | 15 minutes after the code was sent                               |
+| `email_code_attempts` | smallint   | N    | `0`            | 0 – 5                | Wrong attempts for the current code; the code is discarded at 5  |
 | `deleted_at`        | timestamptz  | Y    | null           |                      | Set while account deletion runs in the background                |
 
 ### 4.2 `refresh_token`
